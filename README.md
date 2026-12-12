@@ -1,3 +1,71 @@
 # WebX Factory
 
-Fegno WebX website factory. See the first pull request for the kit.
+**Fegno WebX website factory**: brief in, fast, accessible, good-looking static site out in about two days.
+Built from the Dom's Academy pilot (first real client site, all gates green in ~20 min of build time).
+
+**Build • Innovate • Grow**
+
+## What's inside
+
+| Part | Where | What it does |
+| --- | --- | --- |
+| Starter site | `src/`, `next.config.ts` | Next.js static export + Tailwind v4 + Motion. Renders a complete sample site out of the box. |
+| Block Library | `src/blocks/`, [`docs/blocks.md`](docs/blocks.md) | 19 themeable sections with variants (heroes, cards, steps, team, gallery, FAQ, forms...). Live catalogue at `/blocks`. |
+| Themes | `src/themes/` | Design tokens. One import line restyles every block. `ink` (dark) and `paper` (light) presets. |
+| Content | `src/content/site.ts` | All copy and facts in one file. Missing facts stay `null`; blocks show soft fallbacks. |
+| Image tools | `scripts/` | `images` (AVIF/WebP at 3 sizes + manifest), `cutout` (remove plain backgrounds for hero cut-outs), `og` (share image). |
+| Quality gates | `qa/` | Contrast, SEO, security headers, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
+| CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
+| Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
+| Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |
+| Team rules | `CLAUDE.md` | Stack, folder rules, design principles, hard rules. Claude reads it on every task. |
+
+## Starting the next client project
+
+1. **New repo from this template.** On GitHub: *Use this template → Create a new repository* (private), name it `<client>-website`.
+   (One-time: in this repo's *Settings → General*, tick **Template repository**.)
+2. **Open it in Claude Code** (web, desktop or CLI) and add the client's files to `brief/` (photos, logo, notes, documents).
+3. **Run `/ship-site`.** Claude works through the pipeline and stops at each checkpoint:
+   1. `/brief-to-plan` → `docs/plan.md`: sitemap, facts, copy, **questions for the client**. You review, send the questions.
+   2. `/design-direction` → 2–3 directions; you pick one → theme tokens, fonts, signature motif.
+   3. `/build-site` → pages from the Block Library, real images, SEO, form.
+   4. `/quality-gates` → all 7 gates green, screenshots reviewed.
+   5. PR → **Vercel preview** for the client.
+4. **Client feedback** comes back as issues / PR comments; Claude fixes in the same PR, gates re-run in CI.
+5. **Launch** with `/launch-checklist`: domain, env vars, form test, Search Console, handover.
+
+You can also run any step on its own (e.g. `/quality-gates` on an existing site).
+
+## Where to see the skills and agents
+
+- In this repo: `.claude/skills/<name>/SKILL.md` and `.claude/agents/<name>.md`. They are plain Markdown; edit them like code, through PRs.
+- In Claude Code: type `/` to list the skills (`/ship-site`, `/brief-to-plan`, ...) and `/agents` to list the agents.
+- Every repo created from this template carries the same `.claude/` folder, so the whole team gets the same workflow. Improve a skill here and new projects get the improvement.
+
+## Commands
+
+```bash
+npm install
+npm run dev              # http://localhost:3000   (block catalogue: /blocks)
+npm run images           # assets/images/* -> public/img (AVIF+WebP) + src/content/images.ts
+npm run cutout -- brief/photo.jpg hero    # transparent PNG for the spotlight hero
+npm run og               # public/og.jpg
+npm run contrast         # theme tokens vs WCAG AA
+npm run gates            # build + all gates -> qa/report/report.md
+npm run gates:quick      # skip Lighthouse + React Doctor
+npm start                # serve out/ with production headers on :4173
+```
+
+Gates need Chrome. Locally it is found automatically (or set `CHROME_PATH`).
+
+## Deploy
+
+Import the repo on Vercel (no build settings). Set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_WEB3FORMS_KEY`.
+Security headers and CSP are in `vercel.json`, and the gates check them.
+
+## Roadmap
+
+- **Feedback loop**: preview toolbar to mark a UI issue with a screenshot → Zoho Sprints bug → Claude agent fixes → PR.
+- **A2UI page config**: pages described as data, so non-developers can reorder blocks.
+- **WebMCP**: make client sites agent-ready (book, enquire) for AI assistants.
+- More themes and blocks harvested from each client project.

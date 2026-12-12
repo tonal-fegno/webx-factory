@@ -1,0 +1,31 @@
+---
+name: quality-gates
+description: Run the WebX quality gates (theme contrast, SEO, security headers, responsive 360-1440, axe accessibility, Lighthouse, React Doctor), read the report, and drive fixes until everything passes. Use before every PR and before launch.
+---
+
+# Quality gates
+
+```bash
+npm run gates                       # build + everything (≈2 min)
+npm run gates -- --no-build --only seo,a11y   # re-run just what failed
+```
+
+The runner builds, serves `out/` with the exact headers from `vercel.json` (brotli on, HSTS off for localhost), and writes `qa/report/report.md`, full-page screenshots in `qa/report/shots/`, and Lighthouse HTML reports in `qa/report/lighthouse/`.
+
+| Gate | Passes when | Typical fixes |
+| --- | --- | --- |
+| Theme contrast | every token pair ≥ 4.5:1 (captions 3:1) | adjust `accent` / `accent-ink` / `muted` in the theme |
+| SEO | title, description, canonical, OG, one h1, lang, valid JSON-LD, alts, robots + sitemap cover all pages, og.jpg exists | `pageMeta()` on the page, add page to `NAV`/`EXTRA` in sitemap, `npm run og` |
+| Security headers | CSP (no unsafe-eval, no `*`), HSTS ≥ 1y, XCTO, XFO, Referrer, Permissions, COOP all set and served | edit `vercel.json`; add only the domains you actually use |
+| Responsive | 360/768/1024/1440: no horizontal overflow, no console errors or failed requests, tap targets ≥ 24px | `overflow-x-clip` on decorative wrappers, `min-w-0` in grids, fix 404 assets |
+| Accessibility | axe WCAG 2.2 AA + best practice: 0 violations at 360 and 1440 | label inputs, heading order, contrast, decorative text via `data-w` |
+| Lighthouse | mobile P ≥ 90, A ≥ 95, BP ≥ 95, SEO ≥ 95 on every page | LCP: hero text not behind JS, `priority` hero image, smaller images; CLS: width/height on images |
+| React Doctor | 0 errors, 0 warnings in `src/` | follow the rule's help text |
+
+## How to work
+1. Run all gates once. Read `qa/report/report.md`.
+2. Look at the 360px and 1440px screenshots of every page yourself; gates do not catch ugly. Check: hero crop on mobile, text over images readable, nothing awkwardly wrapped, consistent spacing.
+3. Fix the root cause (in the block if it would affect other sites, in the page if it is local). Re-run only the failed gates.
+4. Done = all green + screenshots reviewed. Paste the summary table into the PR description.
+
+Do not lower thresholds or skip a gate to get green. If a threshold is truly wrong for a site, say so in the PR and let the lead decide.

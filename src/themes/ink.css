@@ -1,0 +1,36 @@
+/*
+ * Theme: Ink (dark, high contrast, condensed display type).
+ * Extracted from the Dom's Academy pilot. Copy this file to make a new theme;
+ * the design-direction skill writes one per client.
+ * Every block reads ONLY these tokens, so swapping this file restyles the whole site.
+ */
+@theme {
+  --color-bg: #0a0a0a;
+  --color-surface: #141414;
+  --color-surface-2: #1e1e1e;
+  --color-fg: #f3f0e8;
+  --color-muted: #a19e96;
+  --color-line: rgb(243 240 232 / 0.12);
+  /* accent = filled buttons / shapes (on-accent text must pass 4.5:1 on it) */
+  --color-accent: #d11f27;
+  --color-on-accent: #f3f0e8;
+  /* accent-ink = accent used as TEXT on bg (must pass 4.5:1 on bg) */
+  --color-accent-ink: #f0464c;
+  --color-accent-2: #c9a24b;
+
+  --radius-card: 0px;
+  --radius-btn: 0px;
+
+  --ease-brand: cubic-bezier(0.2, 0.9, 0.1, 1);
+}
+
+:root {
+  --display-weight: 800;
+  --display-stretch: 70;
+  --display-case: uppercase;
+  --display-leading: 0.88;
+  --display-tracking: -0.01em;
+  --eyebrow-case: uppercase;
+  --hero-shadow: 0 2px 24px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}

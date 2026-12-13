@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import type { ReactNode } from "react";
 import {
   CardGrid, ContactDetails, FrameHero, FrameSteps, InfoStrip, PriceTickets, ScopeBand, WaitlistForm, InlineImageQuote, MenuBoard, PhotoHero, PhotoMosaic, PlaceBand, CtaBand, Faq, FeatureGrid, Gallery, Hero, Marquee, PageHero, SectionHead, Stats, Steps, Team, Testimonials, TextMedia,
@@ -29,6 +30,11 @@ export default function Blocks() {
   const cards = SERVICES.map((s) => ({ ...s, href: "#" }));
   return (
     <>
+      <p className="fixed bottom-4 right-4 z-40">
+        <Link href="/blocks/motion/" className="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-lg">
+          Scroll &amp; hover moments →
+        </Link>
+      </p>
       <Label name="Hero">{' variant="spotlight"'}</Label>
       <Hero variant="spotlight" {...HERO} primary={PRIMARY_CTA} secondary={{ href: "#", label: "Secondary" }} watermark="CEDAR" />
       <Label name="Hero">{' variant="split"'}</Label>

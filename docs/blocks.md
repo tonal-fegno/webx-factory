@@ -35,6 +35,19 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 | `FrameSteps` | items `{image, alt, step, subtitle}` | How it works (product, media) | 2–4 stills, each with a one-line subtitle on the frame. |
 | `ScopeBand` | `subtitle` | Pause between sections | 2.39:1 still with one subtitle; CSS scroll-driven settle where supported. |
 | `PriceTickets` | plans `{name, price, per, note?}`, `stub`, `cta` | Plans and prices | Plans as cinema tickets, stub holds the shared offer (trial). Prices from the client only. |
+| `WordHighlight` | `text`, `accent` words | One statement per page | Words turn from muted to ink as they cross the screen (moment). |
+| `PinnedChapters` | items `{title, body, image, alt}` | How it works, a process | Section holds, steps open one by one, one frame crossfades (moment). Phones: stacked. |
+| `PhotoChapters` | items `{title, body, image, alt}` | A place's story in 3–5 photos | Full-width photos uncover each other from the foot (moment). Phones: stacked. |
+| `PictureDevelops` | `caption`, `ratio` | One big photograph | Develops like a print, once (moment). |
+| `CounterRoll` | items `{value, label}` | 2–4 real figures | Odometer roll, once. Never invented numbers. |
+| `IrisReveal` | children (words) | A photograph worth a pause | A disc opens into the photo on scroll, words arrive at the end (moment). |
+| `GiantTypePass` | `words`, image | A place name, a brand word | Photo through giant letters, drifts on scroll; plain ink fallback. |
+| `LettersAssemble` | `text` (2–5 words) | Bold brands, tech, gaming | Letters fly into place on scroll (moment). |
+| `SpotlightPanel` | children | Tech / software heroes, product frames | Pointer light + dot grid. CSS variables only. |
+| `HorizontalGallery` | items `{image, alt, title, meta}` | Work, rooms, collections, films | Pins and slides sideways on desktop; native swipe row on phones (moment). |
+| `StackCards` | items `{title, body, image, alt, tag}` | Services, programmes, case studies | Sticky cards stack. CSS only. |
+| `HoverRevealList` | items `{title, meta, href, image}` | Projects, services, menus | Big rows; the picture follows the pointer. Thumbnails on touch. |
+| `ExpandingGallery` | items `{image, alt, title, meta}` | Rooms, products, moods | Hovered or focused strip widens. CSS only. Phones: stacked. |
 
 Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AVIF/WebP `<picture>` from the manifest), `Reveal` (fade-up on scroll), `Section` (`tone="bg" | "surface" | "accent"`, `border`, `tight`), `Eyebrow`, `Logo` (monogram until a logo is set), `JsonLd`, `MotionProvider`, `SmoothScroll`.
 
@@ -46,6 +59,8 @@ Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AV
 4. `npm run gates` with the block on a real page.
 
 Blocks that came out of a client project and proved useful go back into this repo through a PR, so the library grows with every site.
+
+Scroll and hover moments are demoed at `/blocks/motion`. Use one or two moments per page, never three. Grow the library with the `block-harvest` skill.
 
 ## Themes
 

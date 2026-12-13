@@ -14,6 +14,8 @@ import { WebxToolbar } from "@webx/toolbar";
 | Feedback | Pick an element, write what's wrong. Sends screenshot (element outlined), URL, viewport, browser, selector, section, console errors, web vitals. | Zoho Sprints bug |
 | Console | JS errors, warnings, unhandled rejections, failed fetches, broken images/scripts, CSP blocks. Caught from the first byte (inline capture script). | Report bug |
 | Speed | Live LCP, CLS, INP, FCP, TTFB (Google `web-vitals`, with the element behind each), page weight by type, heaviest files, slow and failed requests, third-party origins. | Report bug |
+| Images | Every image on the page (incl. CSS backgrounds): format, file size, file vs shown size at this DPR, thumbnail. Flags PNG/JPG/GIF (use AVIF/WebP), files over 200 KB, images 1.6× bigger than shown, missing width/height, lazy loading above the fold. Total weight by format. | Report bug |
+| SEO | Google snippet preview, title + description length, canonical (single, absolute, this path), robots/noindex, lang, viewport, exactly one H1, heading outline with skipped levels, Open Graph + OG image reachable, Twitter card, JSON-LD types, alt text, links, word count, robots.txt, sitemap lists this page, favicon. | Report bug |
 | A11y | `axe-core` on every page (WCAG 2.2 AA + best practice) with Show-on-page, plus WebX house rules (one h1, labelled sections, forms with method/action). | Report bug |
 | Security | Response headers (CSP, HSTS, nosniff, framing, Referrer/Permissions-Policy, COOP), HTTPS + mixed content, exposed keys in shipped JS, JS-readable cookies, CSP violations. | Report bug |
 | Gates | Last `npm run gates` run (Lighthouse and the other gates). PageSpeed Insights button on public https previews. | |

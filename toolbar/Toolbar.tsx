@@ -14,12 +14,16 @@ import { SpeedPanel } from "./panels/Speed";
 import { A11yPanel, useAxe } from "./panels/A11y";
 import { SecurityPanel, useSecurity } from "./panels/Security";
 import { GatesPanel } from "./panels/Gates";
+import { SeoPanel, useSeo } from "./panels/Seo";
+import { ImagesPanel, useImages } from "./panels/Images";
 
-type Tab = "feedback" | "console" | "speed" | "a11y" | "security" | "gates";
+type Tab = "feedback" | "console" | "speed" | "images" | "seo" | "a11y" | "security" | "gates";
 const TITLES: Record<Tab, string> = {
   feedback: "Report an issue",
   console: "Console",
   speed: "Speed",
+  images: "Images on this page",
+  seo: "SEO",
   a11y: "Accessibility",
   security: "Security",
   gates: "Quality gates (Lighthouse)",
@@ -59,6 +63,8 @@ function App() {
   const vitals = useVitals();
   const axe = useAxe(path);
   const sec = useSecurity(path);
+  const seo = useSeo(path);
+  const imgs = useImages(path);
 
   const report: Report = useCallback((d) => {
     setDraft({ title: "", note: "", type: "Bug", priority: "Medium", ...d });
@@ -174,6 +180,8 @@ function App() {
             )}
             {tab === "console" && <ConsolePanel logs={logs} report={report} />}
             {tab === "speed" && <SpeedPanel vitals={vitals} report={report} />}
+            {tab === "images" && <ImagesPanel state={imgs} report={report} highlight={highlight} />}
+            {tab === "seo" && <SeoPanel state={seo} report={report} highlight={highlight} />}
             {tab === "a11y" && <A11yPanel state={axe} report={report} highlight={highlight} />}
             {tab === "security" && <SecurityPanel state={sec} report={report} />}
             {tab === "gates" && <GatesPanel />}
@@ -195,6 +203,8 @@ function App() {
             "Speed",
             lcp && <span className={`badge ${lcp.rating === "good" ? "good" : lcp.rating === "poor" ? "bad" : "mid"}`} title={`LCP ≤ ${THRESHOLDS.LCP[0]} ms is good`}>{fmtVital("LCP", lcp.value)}</span>,
           )}
+          {tabBtn("images", Icon.images, "Images", imgs.images && <span className={`badge ${imgs.issues ? "mid" : "good"}`}>{imgs.issues}</span>)}
+          {tabBtn("seo", Icon.seo, "SEO", seo.checks && <span className={`badge ${seo.failing ? "bad" : "good"}`}>{seo.failing}</span>)}
           {tabBtn("a11y", Icon.a11y, "A11y", axe.result && <span className={`badge ${axe.result.violations.length ? "bad" : "good"}`}>{axe.result.violations.length}</span>)}
           {tabBtn("security", Icon.security, "Security", sec.checks && <span className={`badge ${sec.failing ? "bad" : "good"}`}>{sec.failing}</span>)}
           {tabBtn("gates", Icon.gates, "Gates")}

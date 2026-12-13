@@ -131,7 +131,7 @@ export function SecurityPanel({ state, report }: { state: SecState; report: Repo
       {groups.map((g) => (
         <div key={g}>
           <h3>{g}</h3>
-          <table>
+          <table className="checks">
             <tbody>
               {checks!
                 .filter((c) => c.group === g)

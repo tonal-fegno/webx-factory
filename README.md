@@ -15,7 +15,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 | Content | `src/content/site.ts` | All copy and facts in one file. Missing facts stay `null`; blocks show soft fallbacks. |
 | Image tools | `scripts/` | `images` (AVIF/WebP at 3 sizes + manifest), `cutout` (remove plain backgrounds for hero cut-outs), `og` (share image). |
 | Quality gates | `qa/` | Contrast, preview toolbar not in production, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
-| Preview toolbar | `toolbar/` | `<WebxToolbar />` on preview builds only: mark an issue → Zoho Sprints bug with screenshot and context; live console, web vitals, axe and security checks. `/fix-feedback` turns a bug into a PR. |
+| Preview toolbar | `toolbar/` | `<WebxToolbar />` on preview builds only: mark an issue → Zoho Sprints bug with screenshot and context; live console, web vitals, image weight/format, SEO, axe and security checks. `/fix-feedback` turns a bug into a PR. |
 | CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
 | Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
 | Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |

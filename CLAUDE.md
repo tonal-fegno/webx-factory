@@ -81,6 +81,7 @@ Read `DESIGN.md` (repo root) before any UI work. Third-party design skills (run 
 - Overlays (mobile menu, modals) are native `<dialog>` opened with `showModal()`, never a hand-rolled div: the page behind must be inert and Esc must close it.
 - Every form has `method` + `action` so it still works if JavaScript fails; JS only enhances it.
 - Watermarks/decorative words use `data-w` + `before:content-[attr(data-w)]` so they are not read as text by screen readers or axe.
+- **Secrets stay out of Claude's context.** `.claude/hooks/guard-secrets.mjs` blocks reading or writing `.env*` (except `.env.example`), key files and environment dumps. Never work around it; ask the person to check the value (`npm run zoho:check`).
 - Before saying "done": `npm run gates` must pass. Paste the summary table into the PR.
 
 ## Commands

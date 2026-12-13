@@ -1,0 +1,49 @@
+name: Quality gates
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: gates-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Lint and typecheck
+        run: npm run lint && npm run typecheck
+
+      - name: Quality gates
+        id: gates
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
+        run: npm run gates
+
+      - name: Gates summary
+        if: always()
+        run: test -f qa/report/report.md && cat qa/report/report.md >> "$GITHUB_STEP_SUMMARY" || echo "No report produced" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload report, screenshots and Lighthouse
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: qa-report
+          path: qa/report/
+          retention-days: 14

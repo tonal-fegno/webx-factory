@@ -1,0 +1,33 @@
+---
+name: design-direction
+description: Create the visual direction for a client site (moodboard to design tokens). Produces 2-3 named directions, then writes the chosen one as a theme file, fonts and signature motif. Use after brief-to-plan, or when a site "looks generic".
+---
+
+# Design direction (moodboard → tokens)
+
+## Inputs
+`docs/plan.md`, the logo and photos in `brief/`, any reference sites the client likes, the industry.
+
+## Steps
+
+1. **Read the brand**: sample the logo's colours (use `sharp` stats or eyeball the image), note the photo palette and the mood of the business (calm clinic, loud gym, premium restaurant...).
+2. **Look at references**: 3–5 strong sites in the same industry (search the web if allowed). Note what makes each one distinctive. Do not copy any layout or asset.
+3. **Propose 2–3 directions**, each with:
+   - a name and one-line idea ("Ink and discipline: black, gi white, one red sun"),
+   - palette mapped to tokens (`bg surface surface-2 fg muted line accent on-accent accent-ink accent-2`),
+   - type: display + body font from Google Fonts (variable where possible), display case/weight/width,
+   - radius (0 sharp / 18 soft / 999 pill buttons),
+   - **signature move**: one motif from the client's world (shape, texture, glyph, pattern) and where it appears (hero, CTA band, section watermarks),
+   - hero variant (`spotlight` / `split` / `center`) and why it suits the photos.
+4. ✋ Recommend one and stop for the human's pick (show a hero screenshot per direction if time allows: switch the import in `globals.css`, `npm run dev`, screenshot).
+5. **Write the chosen theme**:
+   - `src/themes/<client>.css` (copy `ink.css` or `paper.css` as the base) and switch the `@import` in `src/app/globals.css`.
+   - `src/lib/fonts.ts` (max 2 families, `next/font/google`).
+   - `SITE.themeColor` in `site.ts` = the theme's `bg`.
+   - Run `npm run contrast` and fix until every pair passes. Typical fix: darken `accent` for buttons, lighten `accent-ink` for text on dark (the pilot needed #D11F27 for buttons and #F0464C for small red text).
+6. **Write `docs/design.md`**: direction name, idea, tokens table, fonts, signature move, do/don't list for the builder, and which block variants to use per page.
+
+## Rules
+- Tokens only. No hex values in components.
+- One accent colour plus neutrals; `accent-2` is for small details only.
+- Never use the client's logo colours blindly: they must pass contrast in their role.

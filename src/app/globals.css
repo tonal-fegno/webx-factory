@@ -1,0 +1,102 @@
+@import "tailwindcss";
+/* Active theme: one line to restyle the whole site. */
+@import "../themes/ink.css";
+
+@theme {
+  --font-sans: var(--font-sans-face), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-face, var(--font-sans-face)), ui-sans-serif, system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--color-bg);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem;
+  }
+  body {
+    font-family: var(--font-sans);
+  }
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-on-accent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent-ink);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+/* Big headings. Shape is controlled by the theme's --display-* variables. */
+@utility display {
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  font-stretch: calc(var(--display-stretch) * 1%);
+  font-variation-settings: "wdth" var(--display-stretch);
+  line-height: var(--display-leading);
+  letter-spacing: var(--display-tracking);
+  text-transform: var(--display-case);
+  text-wrap: balance;
+}
+
+@utility eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  text-transform: var(--eyebrow-case);
+  color: var(--color-muted);
+}
+
+@utility vertical {
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+}
+
+@utility fade-edges {
+  mask-image: radial-gradient(ellipse 70% 75% at 50% 45%, #000 55%, transparent 100%);
+}
+
+@utility fade-bottom {
+  mask-image: linear-gradient(to bottom, #000 70%, transparent 100%);
+}
+
+@utility grain {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.07;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+}
+
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@utility animate-marquee {
+  animation: marquee 40s linear infinite;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+
+/* Above-the-fold entrance that needs no JavaScript (keeps LCP fast: transform only, never opacity 0). */
+@keyframes rise {
+  from {
+    transform: translateY(28px);
+  }
+}
+
+@utility animate-rise {
+  animation: rise 0.9s var(--ease-brand) both;
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}

@@ -1,0 +1,32 @@
+/*
+ * Theme: Paper (light, warm, editorial serif display).
+ * A second preset to prove the blocks are theme-agnostic.
+ */
+@theme {
+  --color-bg: #f7f4ee;
+  --color-surface: #efeae0;
+  --color-surface-2: #e5dfd2;
+  --color-fg: #1b1a17;
+  --color-muted: #5f5a50;
+  --color-line: rgb(27 26 23 / 0.14);
+  --color-accent: #1f4d3a;
+  --color-on-accent: #f7f4ee;
+  --color-accent-ink: #1f6b4f;
+  --color-accent-2: #b8742a;
+
+  --radius-card: 18px;
+  --radius-btn: 999px;
+
+  --ease-brand: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:root {
+  --display-weight: 500;
+  --display-stretch: 100;
+  --display-case: none;
+  --display-leading: 1;
+  --display-tracking: -0.025em;
+  --eyebrow-case: uppercase;
+  --hero-shadow: 0 0 0 transparent;
+  color-scheme: light;
+}

@@ -1,0 +1,41 @@
+# Block Library
+
+Every block lives in `src/blocks/`, takes its content as props, and reads only theme tokens, so the same block
+looks native in any theme. Run `npm run dev` and open **/blocks** to see every block and variant in the active theme.
+
+| Block | Variants / options | Use for | Notes |
+| --- | --- | --- | --- |
+| `Header` | — | Every page (in layout) | Reads `SITE`, `NAV`, `PRIMARY_CTA`. Transparent over hero, solid on scroll, full-screen mobile menu, Esc closes, skip link. |
+| `Footer` | `statement`, `watermark` | Every page (in layout) | Shows address/socials only when given. |
+| `Hero` | `spotlight` · `split` · `center`; `watermark`, `outlineLine` | Home | spotlight = cut-out PNG on accent circle (needs `npm run cutout`). split = any portrait photo. center = full-bleed landscape photo. Scroll parallax, staggered headline. |
+| `PageHero` | `imageStyle="cutout" \| "frame"`, optional image, `watermark` | Inner pages | No JS needed to show (LCP-safe). |
+| `SectionHead` | `align="split" \| "center"`, `lead`, `watermark` | Top of most sections | |
+| `Stats` | `tiles` · `inline` | Proof numbers | Only real numbers from the client. |
+| `FeatureGrid` | `tiles` · `list`; item `mark` | Pillars, benefits, process in brief | `mark` can be a number, glyph or kanji. |
+| `TextMedia` | `side="left" \| "right"`, `imageStyle="frame" \| "glow"`, `points`, children (CTA) | Story, about, service detail rows | Alternate `side` down a page. |
+| `CardGrid` | `image-top` · `overlay`; `cta` label | Services, programs, products | Whole card is a link. |
+| `Steps` | `progress` (scroll-filled bar) · `timeline`; item `color`; `barGradient` | Journeys, processes, belt ranks | Pilot used belt colours as `color` + `barGradient`. |
+| `Team` | `color` (off = grayscale until hover) | Staff, instructors, lineage | |
+| `Gallery` | — (bento, 3–6 images) | Venue, work, events | First image large, second tall. |
+| `Badges` | — | Accreditations, awards, partners | Hidden when empty. |
+| `Testimonials` | `grid` · `feature` | Real quotes only | Hidden when empty. |
+| `Faq` | `schema` (FAQPage JSON-LD) | Questions | Native `<details>`; set `schema` on one page only. |
+| `CtaBand` | `tone="accent" \| "surface"`, `watermark`, `cta` | Last section of a page | |
+| `ContactForm` | `topics`, `topicLabel`, `subject`, `messageHint` | Contact / enrol / booking | Web3Forms, mailto fallback, honeypot, double-submit guard. |
+| `ContactDetails` | — | Contact page | Soft fallbacks for missing address and hours. |
+| `Marquee` | words, `*word` = accent | Divider under hero | Decorative, stops for reduced motion. |
+
+Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AVIF/WebP `<picture>` from the manifest), `Reveal` (fade-up on scroll), `Section` (`tone="bg" | "surface" | "accent"`, `border`, `tight`), `Eyebrow`, `Logo` (monogram until a logo is set), `JsonLd`, `MotionProvider`, `SmoothScroll`.
+
+## Adding a block
+
+1. `src/blocks/MyBlock.tsx`: content via props, tokens only (`bg-surface`, `text-muted`, `border-line`, `rounded-[var(--radius-card)]`...), a `variant` prop if there are two layouts, honour `useReducedMotion()` if it animates.
+2. Export it from `src/blocks/index.ts`.
+3. Add it to `src/app/blocks/page.tsx` with every variant, and a row in this table.
+4. `npm run gates` with the block on a real page.
+
+Blocks that came out of a client project and proved useful go back into this repo through a PR, so the library grows with every site.
+
+## Themes
+
+`src/themes/ink.css` (dark, condensed, sharp corners; from the Dom's Academy pilot) and `src/themes/paper.css` (light, editorial, rounded). Switch with the one `@import` line in `src/app/globals.css`. A theme defines colours, radii, easing and the display-type shape (`--display-weight`, `--display-stretch`, `--display-case`, `--display-leading`, `--display-tracking`).

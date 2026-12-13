@@ -53,11 +53,25 @@ jobs:
           SHOT=$(node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.stdout.write(b.screenshot_url||"")' "qa/feedback/$KEY.json")
           if [ -n "$SHOT" ]; then curl -fsSL --max-time 20 -o "qa/feedback/$KEY.jpg" "$SHOT" || echo "Screenshot not reachable, continuing without it"; fi
 
+      # A token pasted into the secrets page often picks up a line break; strip whitespace.
+      - name: Clean the Claude credential
+        env:
+          RAW_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RAW_OAUTH: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          k=$(printf '%s' "$RAW_KEY" | tr -d '[:space:]'); o=$(printf '%s' "$RAW_OAUTH" | tr -d '[:space:]')
+          [ -n "$k" ] && echo "::add-mask::$k" && echo "WEBX_ANTHROPIC_KEY=$k" >> "$GITHUB_ENV"
+          [ -n "$o" ] && echo "::add-mask::$o" && echo "WEBX_CLAUDE_OAUTH=$o" >> "$GITHUB_ENV"
+          if [ -z "$k$o" ]; then echo "::error::Set the ANTHROPIC_API_KEY or CLAUDE_CODE_OAUTH_TOKEN repository secret"; exit 1; fi
+
       - name: Claude Code fixes it
         uses: anthropics/claude-code-action@v1
         with:
-          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
-          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          anthropic_api_key: ${{ env.WEBX_ANTHROPIC_KEY }}
+          claude_code_oauth_token: ${{ env.WEBX_CLAUDE_OAUTH }}
+          # Claude only edits files; this workflow commits and opens the PR. Passing the
+          # workflow's own token skips the action's OIDC exchange for the Claude GitHub App.
+          github_token: ${{ secrets.GITHUB_TOKEN }}
           prompt: |
             /fix-feedback ${{ env.KEY }}
 

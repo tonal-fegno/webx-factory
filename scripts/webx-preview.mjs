@@ -41,4 +41,5 @@ await serve(PORT, { handle: hub.handle, host });
 const base = `http://${host}:${PORT}`;
 console.log(`\nWebX preview at ${base}  (toolbar on, production headers, site ${repo})`);
 console.log(`  team view:   ${hub.oauth ? "GitHub login" : "automatic on this machine"}${hub.canFix ? " · Fix with AI on" : " · Fix with AI off (no GITHUB_TOKEN)"}`);
-console.log(`  client view: ${base}/?webx=${hub.previewKey(repo)}&webx-view=client`);
+console.log(`  open:        ${base}  (team view)`);
+console.log(`  client view: ${base}/?webx=${hub.previewKey(repo)}&webx-view=client  (what a client sees; "Team view" in the bar switches back)`);

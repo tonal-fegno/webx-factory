@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  CardGrid, ContactDetails, CtaBand, Faq, FeatureGrid, Gallery, Hero, Marquee, PageHero, SectionHead, Stats, Steps, Team, Testimonials, TextMedia,
+  CardGrid, ContactDetails, InfoStrip, InlineImageQuote, MenuBoard, PhotoHero, PhotoMosaic, PlaceBand, CtaBand, Faq, FeatureGrid, Gallery, Hero, Marquee, PageHero, SectionHead, Stats, Steps, Team, Testimonials, TextMedia,
 } from "@/blocks";
 import { Section } from "@/ui/Section";
 import { FAQ, FEATURES, GALLERY, HERO, PRIMARY_CTA, SERVICES, STATS, STEPS, TEAM } from "@/content/site";
@@ -86,6 +86,22 @@ export default function Blocks() {
       <Label name="CtaBand">{' tone="accent" | "surface"'}</Label>
       <CtaBand title="Accent call to action." watermark="GO" />
       <CtaBand title="Quiet call to action." tone="surface" />
+      <Label name="PhotoHero">{' card={{ title, lines }}'}</Label>
+      <PhotoHero eyebrow="Place business" title="Photo-led hero" accentWords="with a board card." lead="Words left, one big real photograph right." primary={PRIMARY_CTA} image="hero-photo" imageAlt="" card={{ title: "Open today", lines: ["Mon to Fri", "8am to 6pm"] }} />
+      <Label name="InfoStrip" />
+      <InfoStrip label="Practical facts" items={[{ k: "Open", v: "Mon to Fri" }, { k: "Where", v: "Area name" }, { k: "Call", v: "Phone", href: "tel:+0000" }, { k: "Parking", v: "On the street" }]} />
+      <Label name="MenuBoard">{' groups={[{ name, items: [{ name, note }] }]}'}</Label>
+      <Section>
+        <MenuBoard id="board-demo" title="Today's board" subtitle="Filter tabs with no JavaScript" groups={[{ name: "First", items: [{ name: "Item one" }, { name: "Item two" }] }, { name: "Second", items: [{ name: "Item three", note: "Note" }] }]} />
+      </Section>
+      <Label name="InlineImageQuote" />
+      <Section tone="surface">
+        <InlineImageQuote id="iq-demo" eyebrow="Manifesto" parts={["A short promise ", { image: "about" }, " with photos set inside the sentence."]} />
+      </Section>
+      <Label name="PhotoMosaic" />
+      <Section><PhotoMosaic items={[{ image: "hero-photo", alt: "" }, { image: "about", alt: "" }, { image: "hero-photo", alt: "" }]} /></Section>
+      <Label name="PlaceBand" />
+      <PlaceBand id="pb-demo" name="Neighbourhood" line="The place name set huge over a photograph of the area." image="hero-photo" imageAlt="" />
     </>
   );
 }

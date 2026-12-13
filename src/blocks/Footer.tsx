@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { NAV, SITE } from "@/content/site";
+import { NAV, PHOTO_CREDITS, SITE } from "@/content/site";
 import { Logo } from "@/ui/Logo";
 
 export function Footer({ statement, watermark }: { statement?: string; watermark?: string }) {
@@ -56,6 +56,21 @@ export function Footer({ statement, watermark }: { statement?: string; watermark
           <p>© {year} {SITE.name}.</p>
           <p>Built by Fegno WebX.</p>
         </div>
+        {PHOTO_CREDITS.length > 0 && (
+          <p className="mx-auto max-w-7xl px-5 pb-6 text-xs text-muted sm:px-8">
+            Photos:{" "}
+            {PHOTO_CREDITS.map((c, i) => (
+              <span key={c.page}>
+                {i > 0 && ", "}
+                <a href={c.page} className="underline underline-offset-2 hover:text-fg" rel="noopener noreferrer" target="_blank">
+                  {c.by}
+                </a>{" "}
+                ({c.licence})
+              </span>
+            ))}
+            , via Wikimedia Commons.
+          </p>
+        )}
       </div>
       {watermark && (
         <span

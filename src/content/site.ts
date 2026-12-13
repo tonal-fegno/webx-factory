@@ -124,3 +124,6 @@ export const FAQ = [
   { q: "How long is a session?", a: "First visits are 60 minutes. Follow-ups are 30 or 45 minutes." },
   { q: "Can I claim on insurance?", a: "Most private health plans cover physiotherapy. We can give you an itemised receipt." },
 ];
+
+// Stand-in photographs (e.g. Wikimedia Commons) used until the client's own arrive. Shown as one credits line in the footer.
+export const PHOTO_CREDITS: { by: string; licence: string; page: string }[] = [];

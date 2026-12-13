@@ -24,6 +24,12 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 | `ContactForm` | `topics`, `topicLabel`, `subject`, `messageHint` | Contact / enrol / booking | Web3Forms, mailto fallback, honeypot, double-submit guard. |
 | `ContactDetails` | — | Contact page | Soft fallbacks for missing address and hours. |
 | `Marquee` | words, `*word` = accent | Divider under hero | Decorative, stops for reduced motion. |
+| `PhotoHero` | `accentWords`, `card` | Home hero for places (bakery, cafe, shop) | Big real photo right, dark board card with hours. Text never on the photo. |
+| `InfoStrip` | items `{k, v, href?}` | Under the hero | Hours, area, phone, delivery in one row. |
+| `MenuBoard` | groups, `allLabel` | Today's menu, wine/coffee list, timetable | Dark board, filter tabs via radio + `:has()`, no JS; prices optional, never invented. |
+| `InlineImageQuote` | parts (text or `{image}`) | Manifesto / story | Huge serif sentence with photo pills inside it. |
+| `PhotoMosaic` | 3 items | Product or place photos | One tall lead + two stacked, no captions, hover zoom. |
+| `PlaceBand` | `name`, `line`, image | Once per site | Neighbourhood name huge over a full-bleed photo with a dark scrim. |
 
 Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AVIF/WebP `<picture>` from the manifest), `Reveal` (fade-up on scroll), `Section` (`tone="bg" | "surface" | "accent"`, `border`, `tight`), `Eyebrow`, `Logo` (monogram until a logo is set), `JsonLd`, `MotionProvider`, `SmoothScroll`.
 

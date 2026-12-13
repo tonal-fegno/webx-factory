@@ -26,9 +26,16 @@ description: Create the visual direction for a client site (moodboard to design 
    - `src/lib/fonts.ts` (max 2 families, `next/font/google`).
    - `SITE.themeColor` in `site.ts` = the theme's `bg`.
    - Run `npm run contrast` and fix until every pair passes. Typical fix: darken `accent` for buttons, lighten `accent-ink` for text on dark (the pilot needed #D11F27 for buttons and #F0464C for small red text).
-6. **Write `docs/design.md`**: direction name, idea, tokens table, fonts, signature move, do/don't list for the builder, and which block variants to use per page.
+6. **Write `DESIGN.md`** (repo root) in the DESIGN.md format (Google Stitch / awesome-design-md): YAML front matter with
+   `name`, `description` and the tokens (`colors`, `typography`, `radius`), then sections **Overview** (direction name, idea, references),
+   **Colors**, **Typography**, **Layout** (grid, spacing, one section per screen), **Components** (buttons, nav, cards, the signature motif),
+   **Imagery** (photo style, crops, which photos are client vs stand-in), **Motion**, **Responsive Behavior**, **Do's and Don'ts**, **Known Gaps**.
+   Every agent reads `DESIGN.md` before touching UI, so it must be enough to rebuild the look without seeing the site.
+   Keep page-level notes (which block variant per page) in `docs/design.md`.
 
 ## Rules
+- Apply the taste rules in `.claude/skills/design-taste-frontend/` (install with `npm run skills`): read `references/photos.md`, `copy.md` and `sections.md` (the part for this kind of business). Our stack and blocks stay; their rules decide photo count, copy and section rhythm.
+- **Photos lead** for places (cafe, bakery, shop, clinic): 8+ real photographs on the home page. No client photos yet = licensed stand-ins (Wikimedia Commons, Unsplash), listed in `docs/plan.md` to replace. Never illustrations in place of photos.
 - Tokens only. No hex values in components.
 - One accent colour plus neutrals; `accent-2` is for small details only.
 - Never use the client's logo colours blindly: they must pass contrast in their role.

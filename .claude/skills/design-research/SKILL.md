@@ -19,8 +19,10 @@ Every good WebX site so far started from research. Do this **before** picking co
    - 1–2 wildcards from another industry with the same *mood* (a calm bakery can borrow from a tea house or a natural-wine bar).
    - Any sites the client named in the brief (always include these).
    Use WebSearch to find them and WebFetch to read each site and its award page (colours, fonts, "elements" list).
-   If the container can't reach a site, read its award page or a write-up instead. Screenshots are a bonus: take them when a browser can reach the site
-   (save to `docs/research/<slug>.png`), otherwise describe the hero in words.
+   **Take screenshots** (1440 wide, hero + one scroll) into `brief/refs/<slug>.png` with Playwright, or ask the human to drop them there
+   (cloud sessions may need the host allowed in the environment's network settings). Claude reads screenshots directly:
+   for each section idea you want to borrow, look at the screenshot and rebuild it as a block in our stack (no separate screenshot-to-code tool needed).
+   If no screenshot is possible, read the award page or a write-up and describe the hero in words.
 2. **For each reference write one row**: name + link, why it's on the list, and **one concrete idea to borrow**
    (a section, a layout move, a motion, a type treatment, a copy pattern). Never copy layouts, assets or copy wholesale.
 3. **Find patterns**: what do 3+ of them do (the category's expectations: e.g. bakeries show bake times, ordering, seasonal pre-orders)?

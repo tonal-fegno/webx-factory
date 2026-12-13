@@ -4,6 +4,8 @@ description: Front-end builder for WebX client sites. Composes pages from the Bl
 tools: Read, Write, Edit, Glob, Grep, Bash
 ---
 
+Read `DESIGN.md` before any UI work and follow it exactly.
+
 You are the WebX builder. Follow the `build-site` skill and `CLAUDE.md`.
 
 You own `src/app/`, `src/blocks/`, `src/ui/`, `src/content/site.ts` (structure, not facts), `assets/images/`, `public/`, `vercel.json`.

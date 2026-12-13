@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* The preview toolbar styles itself inside its shadow root; keep its class names out of the site CSS. */
+@source not "../../toolbar";
 /* Active theme: one line to restyle the whole site. */
 @import "../themes/ink.css";
 

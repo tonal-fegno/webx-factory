@@ -19,7 +19,8 @@
       }
     ],
     "paths": {
-      "@/*": ["./src/*"]
+      "@/*": ["./src/*"],
+      "@webx/toolbar": ["./toolbar/index.tsx"]
     }
   },
   "include": [

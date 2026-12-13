@@ -1,6 +1,6 @@
 ---
 name: quality-gates
-description: Run the WebX quality gates (theme contrast, SEO, security headers, modern-web legacy scan, responsive 360-1440, axe accessibility, Lighthouse, React Doctor), read the report, and drive fixes until everything passes. Use before every PR and before launch.
+description: Run the WebX quality gates (theme contrast, preview toolbar not in production, SEO, security headers, modern-web legacy scan, responsive 360-1440, axe accessibility, Lighthouse, React Doctor), read the report, and drive fixes until everything passes. Use before every PR and before launch.
 ---
 
 # Quality gates

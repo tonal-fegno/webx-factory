@@ -14,7 +14,8 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 | Themes | `src/themes/` | Design tokens. One import line restyles every block. `ink` (dark) and `paper` (light) presets. |
 | Content | `src/content/site.ts` | All copy and facts in one file. Missing facts stay `null`; blocks show soft fallbacks. |
 | Image tools | `scripts/` | `images` (AVIF/WebP at 3 sizes + manifest), `cutout` (remove plain backgrounds for hero cut-outs), `og` (share image). |
-| Quality gates | `qa/` | Contrast, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
+| Quality gates | `qa/` | Contrast, preview toolbar not in production, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
+| Preview toolbar | `toolbar/` | `<WebxToolbar />` on preview builds only: mark an issue → Zoho Sprints bug with screenshot and context; live console, web vitals, axe and security checks. `/fix-feedback` turns a bug into a PR. |
 | CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
 | Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
 | Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |
@@ -32,9 +33,9 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
    2. `/design-research` → 8–12 reference sites (award sites + category leaders), section ideas, new blocks needed.
    3. `/design-direction` → 2–3 directions seeded by the research; you pick one → theme tokens, fonts, signature motif.
    4. `/build-site` → pages from the Block Library, real images, SEO, form.
-   5. `/quality-gates` → all 8 gates green, screenshots reviewed.
+   5. `/quality-gates` → all 9 gates green, screenshots reviewed.
    6. PR → **Vercel preview** for the client.
-5. **Client feedback** comes back as issues / PR comments; Claude fixes in the same PR, gates re-run in CI.
+5. **Client feedback** comes in through the preview toolbar (Zoho Sprints bug with screenshot + context) or PR comments; `/fix-feedback` fixes it, gates re-run in CI.
 6. **Launch** with `/launch-checklist`: domain, env vars, form test, Search Console, handover.
 
 You can also run any step on its own (e.g. `/quality-gates` on an existing site).

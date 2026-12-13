@@ -61,10 +61,12 @@ export function vercelHeaders({ local = true } = {}) {
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png",
   ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".json": "application/json", ".ico": "image/x-icon" };
 
-/** Static server for out/ with production headers. Returns the http.Server. */
-export function serve(port = PORT) {
+/** Static server for out/ with production headers. Returns the http.Server.
+ *  `handle(req, res)` may answer a request first (the preview relay uses it for /__webx/*); return true if it did. */
+export function serve(port = PORT, { handle, host } = {}) {
   const H = vercelHeaders();
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
+    if (handle && (await handle(req, res, H))) return;
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     let f = path.join(OUT, p);
     if (!f.startsWith(OUT)) { res.writeHead(403); return res.end(); }
@@ -82,7 +84,7 @@ export function serve(port = PORT) {
     server.once("error", (e) =>
       reject(e.code === "EADDRINUSE" ? new Error(`Port ${port} is busy (an old \`npm start\` or gates run?). Stop it, e.g. \`pkill -f qa/server.mjs\`, and run again.`) : e),
     );
-    server.listen(port, () => resolve(server));
+    server.listen(port, host, () => resolve(server));
   });
 }
 

@@ -16,6 +16,7 @@ Every new client site is created from this template, so these rules apply to eve
 | 2b | `/design-direction` | `DESIGN.md` (tokens + rules), `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
 | 3 | `/build-site` | pages composed from blocks, images processed, OG image | `builder` |
 | 4 | `/quality-gates` | `qa/report/report.md`, all gates green | `qa-reviewer` → `builder` fixes |
+| 4b | `/fix-feedback` | bugs from the preview toolbar fixed, PR per bug | `builder` |
 | 5 | `/launch-checklist` | `docs/launch.md` ticked, handover notes ✋ | — |
 
 ## Stack (do not change without the team lead)
@@ -53,6 +54,8 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 | `src/app/` | Pages = compositions of blocks | Each page exports `metadata` via `pageMeta()`. |
 | `vercel.json` | Security headers + CSP | Add a third-party domain to the CSP **only** when you add that service. |
 | `qa/` | Quality gates | `npm run gates`. |
+| `toolbar/` | WebX preview toolbar (`<WebxToolbar />` in the layout) | Preview builds only; never ships to production (`toolbar` gate). See `toolbar/README.md`. |
+| `qa/feedback/` | Bugs sent from the toolbar (`WX-<n>.json` + screenshot) | Git-ignored. Fix with `/fix-feedback WX-<n>`. |
 
 ## Design principles (why our sites don't look AI-generated)
 
@@ -89,6 +92,8 @@ npm run contrast       # check active theme tokens against WCAG AA
 npm run gates          # build + all quality gates (report in qa/report/)
 npm run gates:quick    # without Lighthouse, React Doctor and the legacy scan
 npm start              # serve out/ with production headers on :4173
+npm run preview        # build WITH the preview toolbar + serve with the feedback relay on :4173
+npm run zoho:check     # verify Zoho Sprints credentials in .env.local
 ```
 
 ## Git

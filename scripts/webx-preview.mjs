@@ -10,8 +10,7 @@
 //   npm run preview -- --host 0.0.0.0   let phones on the same Wi-Fi test it
 import path from "node:path";
 import crypto from "node:crypto";
-import { spawnSync } from "node:child_process";
-import { serve, PORT } from "../qa/lib.mjs";
+import { serve, PORT, npx } from "../qa/lib.mjs";
 import { createHub, repoFromGit } from "../hub/core.mjs";
 
 const args = process.argv.slice(2);
@@ -23,8 +22,8 @@ const repo = process.env.WEBX_SITE ?? repoFromGit() ?? "local/site";
 
 if (!args.includes("--no-build")) {
   console.log("› next build (with WebX toolbar)");
-  const b = spawnSync("npx", ["next", "build"], { stdio: "inherit", env: { ...process.env, WEBX_TOOLBAR: "1", WEBX_SITE: repo } });
-  if (b.status !== 0) process.exit(1);
+  const b = npx(["next", "build"], { stdio: "inherit", env: { ...process.env, WEBX_TOOLBAR: "1", WEBX_SITE: repo } });
+  if (b.status !== 0) { console.error("Build failed"); process.exit(1); }
 }
 
 const env = process.env;
@@ -42,4 +41,5 @@ await serve(PORT, { handle: hub.handle, host });
 const base = `http://${host}:${PORT}`;
 console.log(`\nWebX preview at ${base}  (toolbar on, production headers, site ${repo})`);
 console.log(`  team view:   ${hub.oauth ? "GitHub login" : "automatic on this machine"}${hub.canFix ? " · Fix with AI on" : " · Fix with AI off (no GITHUB_TOKEN)"}`);
-console.log(`  client view: ${base}/?webx=${hub.previewKey(repo)}&webx-view=client`);
+console.log(`  open:        ${base}  (team view)`);
+console.log(`  client view: ${base}/?webx=${hub.previewKey(repo)}&webx-view=client  (what a client sees; "Team view" in the bar switches back)`);

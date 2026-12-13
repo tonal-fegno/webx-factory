@@ -3,6 +3,15 @@ import fs from "node:fs";
 import path from "node:path";
 import http from "node:http";
 import zlib from "node:zlib";
+import { spawnSync } from "node:child_process";
+
+// `npx` is npx.cmd on Windows, and Node only runs .cmd files through a shell. Our args never contain spaces.
+export function npx(args, opts = {}) {
+  const win = process.platform === "win32";
+  const r = spawnSync(win ? "npx.cmd" : "npx", args, { ...opts, shell: win });
+  if (r.error) console.error(`Could not run npx ${args.join(" ")}: ${r.error.message}`);
+  return r;
+}
 
 export const OUT = path.resolve("out");
 export const REPORT = path.resolve("qa/report");

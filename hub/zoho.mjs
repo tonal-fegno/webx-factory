@@ -66,12 +66,14 @@ export async function resolveIds() {
   let sprint = env.ZOHO_SPRINT_ID;
   let projNo = "";
   if (!sprint) {
-    const d = await api(`/team/${t}/projects/`, { query: { action: "data", index: 1, range: 250 } });
-    const proj = (d.projects ?? []).find((x) => x.projectId === p);
-    if (!proj) throw new Error(`Project ${p} not found in workspace ${t}`);
-    sprint = proj.backlogId;
-    projNo = proj.projNo ?? "";
+    // The project list has no backlog id; this endpoint returns only that.
+    const d = await api(`/team/${t}/projects/${p}/`, { query: { action: "getbacklog" } });
+    sprint = find(d, /^backlogId$/i);
+    if (!sprint) throw new Error(`No backlog found for project ${p} in workspace ${t}; set ZOHO_SPRINT_ID`);
   }
+  try {
+    projNo = find(await api(`/team/${t}/projects/${p}/`, { query: { action: "details" } }), /^projNo$/i) ?? "";
+  } catch {}
   let bug = env.ZOHO_BUG_TYPE_ID;
   if (!bug) {
     const d = await api(`/team/${t}/projects/${p}/itemtype/`, { query: { action: "data", index: 1, range: 50 } });
@@ -87,10 +89,13 @@ export async function resolveIds() {
   return ids;
 }
 
+// Zoho renders the description as HTML; the report quotes page markup, so show it as text.
+const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 /** Create a Bug item in the backlog (or ZOHO_SPRINT_ID). Returns { itemId, itemNo, url }. */
 export async function createBug({ title, description, priority = "Medium" }) {
   const i = await resolveIds();
-  const form = { name: title.slice(0, 250), projitemtypeid: i.bug, description: description.replace(/\n/g, "<br>") };
+  const form = { name: title.slice(0, 250), projitemtypeid: i.bug, description: escapeHtml(description).replace(/\n/g, "<br>") };
   if (i.priority[priority]) form.projpriorityid = i.priority[priority];
   const d = await api(`/team/${i.team}/projects/${i.project}/sprints/${i.sprint}/item/`, { method: "POST", form });
   const itemId = find(d, /^(itemId|addedItemId)$/i) ?? find(d, /itemid/i);
@@ -104,6 +109,7 @@ export async function createBug({ title, description, priority = "Medium" }) {
 export async function attachScreenshot(itemId, file, buf) {
   const i = await resolveIds();
   const fd = new FormData();
+  fd.append("action", "attachment");
   fd.append("uploadfile", new Blob([buf], { type: "image/jpeg" }), file);
   return api(`/team/${i.team}/projects/${i.project}/sprints/${i.sprint}/item/${itemId}/attachments/`, { method: "POST", body: fd });
 }

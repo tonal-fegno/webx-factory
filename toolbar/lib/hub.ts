@@ -105,6 +105,12 @@ export function setForcedView(v: "client" | null, key?: string) {
   if (key) sessionStorage.setItem(KEY, key);
   if (v) sessionStorage.setItem(FORCE, v);
   else sessionStorage.removeItem(FORCE);
+  // Drop ?webx-view from the address bar too, or the next session read would switch the view straight back.
+  const u = new URL(location.href);
+  if (u.searchParams.has(FORCE)) {
+    u.searchParams.delete(FORCE);
+    history.replaceState(history.state, "", u);
+  }
   refreshSession();
 }
 

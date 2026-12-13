@@ -8,7 +8,7 @@
 //   npm run gates -- --no-build           reuse the existing out/
 import fs from "node:fs";
 import { spawnSync } from "node:child_process";
-import { REPORT, ensureDir, publicPages, serve } from "./lib.mjs";
+import { REPORT, ensureDir, publicPages, serve, npx } from "./lib.mjs";
 
 const args = process.argv.slice(2);
 const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] ?? "").split(",").filter(Boolean) : null; };
@@ -20,7 +20,7 @@ const selected = ALL.filter((g) => (!only || only.includes(g)) && !skip.includes
 
 if (!args.includes("--no-build")) {
   console.log("› next build");
-  const b = spawnSync("npx", ["next", "build"], { stdio: "inherit" });
+  const b = npx(["next", "build"], { stdio: "inherit" });
   if (b.status !== 0) { console.error("Build failed"); process.exit(1); }
 }
 

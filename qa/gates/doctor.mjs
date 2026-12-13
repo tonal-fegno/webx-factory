@@ -1,11 +1,11 @@
 // Gate: React Doctor (https://www.npmjs.com/package/react-doctor). Static analysis for React/Next.js
 // anti-patterns, performance and correctness. Fails on any error, and on warnings inside src/.
-import { spawnSync } from "node:child_process";
+import { npx } from "../lib.mjs";
 
 export const name = "React Doctor";
 
 export async function run() {
-  const r = spawnSync("npx", ["-y", "react-doctor@latest", ".", "--yes", "--json", "--no-supply-chain"], {
+  const r = npx(["-y", "react-doctor@latest", ".", "--yes", "--json", "--no-supply-chain"], {
     encoding: "utf8", env: { ...process.env, CI: "1", NO_COLOR: "1" }, timeout: 600_000, maxBuffer: 64 * 1024 * 1024,
   });
   let d;

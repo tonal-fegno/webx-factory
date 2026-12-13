@@ -100,3 +100,19 @@
     animation: none;
   }
 }
+
+/* Mobile menu (<dialog> in Header): lock page scroll while open; fade in where @starting-style is supported. */
+html:has(.menu-dialog[open]) {
+  overflow: hidden;
+}
+
+.menu-dialog {
+  transition: opacity 0.25s var(--ease-brand), translate 0.25s var(--ease-brand);
+  @starting-style {
+    opacity: 0;
+    translate: 0 -8px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
+}

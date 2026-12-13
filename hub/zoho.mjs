@@ -94,7 +94,7 @@ export async function createBug({ title, description, priority = "Medium" }) {
   const itemId = find(d, /^(itemId|addedItemId)$/i) ?? find(d, /itemid/i);
   const itemNo = find(d, /^itemNo$/i) ?? "";
   const tpl = env.ZOHO_ITEM_URL ?? "https://sprints.zoho.com/team/{team}";
-  const url = tpl.replace("{team}", env.ZOHO_TEAM_NAME ?? "fegnotechnologies").replace("{project}", i.projNo).replace("{itemId}", itemId ?? "").replace("{itemNo}", itemNo);
+  const url = tpl.replace("{team}", env.ZOHO_TEAM_NAME ?? "").replace("{project}", i.projNo).replace("{itemId}", itemId ?? "").replace("{itemNo}", itemNo);
   return { itemId, itemNo, url };
 }
 

@@ -9,6 +9,8 @@
 //             ZOHO_ITEM_URL (link template, {team} {project} {itemId} {itemNo})
 //
 //   node hub/zoho.mjs check     verify the credentials and print the ids the relay will use
+import path from "node:path";
+
 const env = process.env;
 const REQUIRED = ["ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET", "ZOHO_REFRESH_TOKEN", "ZOHO_TEAM_ID", "ZOHO_PROJECT_ID"];
 export const zohoConfigured = () => REQUIRED.every((k) => env[k]);
@@ -106,7 +108,7 @@ export async function attachScreenshot(itemId, file, buf) {
   return api(`/team/${i.team}/projects/${i.project}/sprints/${i.sprint}/item/${itemId}/attachments/`, { method: "POST", body: fd });
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
   try {
     process.loadEnvFile(".env.local");
   } catch {}

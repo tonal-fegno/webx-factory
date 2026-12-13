@@ -66,12 +66,14 @@ export async function resolveIds() {
   let sprint = env.ZOHO_SPRINT_ID;
   let projNo = "";
   if (!sprint) {
-    const d = await api(`/team/${t}/projects/`, { query: { action: "data", index: 1, range: 250 } });
-    const proj = (d.projects ?? []).find((x) => x.projectId === p);
-    if (!proj) throw new Error(`Project ${p} not found in workspace ${t}`);
-    sprint = proj.backlogId;
-    projNo = proj.projNo ?? "";
+    // The project list has no backlog id; this endpoint returns only that.
+    const d = await api(`/team/${t}/projects/${p}/`, { query: { action: "getbacklog" } });
+    sprint = find(d, /^backlogId$/i);
+    if (!sprint) throw new Error(`No backlog found for project ${p} in workspace ${t}; set ZOHO_SPRINT_ID`);
   }
+  try {
+    projNo = find(await api(`/team/${t}/projects/${p}/`, { query: { action: "details" } }), /^projNo$/i) ?? "";
+  } catch {}
   let bug = env.ZOHO_BUG_TYPE_ID;
   if (!bug) {
     const d = await api(`/team/${t}/projects/${p}/itemtype/`, { query: { action: "data", index: 1, range: 50 } });

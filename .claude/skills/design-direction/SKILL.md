@@ -25,6 +25,7 @@ description: Create the visual direction for a client site (moodboard to design 
    - `src/themes/<client>.css` (copy `ink.css` or `paper.css` as the base) and switch the `@import` in `src/app/globals.css`.
    - `src/lib/fonts.ts` (max 2 families, `next/font/google`).
    - `SITE.themeColor` in `site.ts` = the theme's `bg`.
+   - `LAYOUT` in `site.ts`: pick the header (`classic` / `centre` / `split`) and footer (`columns` / `name` / `visit` / `statement`) that fit the direction (place businesses: `split` + `visit`; services/SaaS: `classic` + `statement`). Give a `NAV` item a `menu` of picture cards when the client has 3–6 services or products. Preview all of them at `/blocks/chrome`.
    - Run `npm run contrast` and fix until every pair passes. Typical fix: darken `accent` for buttons, lighten `accent-ink` for text on dark (the pilot needed #D11F27 for buttons and #F0464C for small red text).
 6. **Write `DESIGN.md`** (repo root) in the DESIGN.md format (Google Stitch / awesome-design-md): YAML front matter with
    `name`, `description` and the tokens (`colors`, `typography`, `radius`), then sections **Overview** (direction name, idea, references),

@@ -69,6 +69,7 @@ jobs:
             Edit files only. Do not commit, push, create branches or open PRs: the workflow does that after you.
             Write 3-6 lines for the PR to qa/feedback/${{ env.KEY }}-fix.md: the cause, what you changed, how you checked it.
           claude_args: --max-turns 80
+          show_full_output: true
 
       - name: Quality gates
         id: gates

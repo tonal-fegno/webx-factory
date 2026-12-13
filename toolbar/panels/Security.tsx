@@ -101,7 +101,7 @@ async function runChecks(): Promise<Check[]> {
   return out;
 }
 
-export function useSecurity(path: string): SecState {
+export function useSecurity(path: string, enabled = true): SecState {
   const [checks, setChecks] = useState<Check[] | null>(null);
   const [running, setRunning] = useState(false);
   const run = useCallback(() => {
@@ -111,9 +111,10 @@ export function useSecurity(path: string): SecState {
       .finally(() => setRunning(false));
   }, []);
   useEffect(() => {
+    if (!enabled) return;
     const t = setTimeout(run, 1500);
     return () => clearTimeout(t);
-  }, [path, run]);
+  }, [path, run, enabled]);
   return { checks, running, run, failing: checks?.filter((c) => c.status === "fail").length ?? 0 };
 }
 

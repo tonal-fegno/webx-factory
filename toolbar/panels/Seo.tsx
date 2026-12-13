@@ -138,7 +138,7 @@ async function runSeo(): Promise<Pick<SeoState, "checks" | "headings" | "snippet
   return { checks: c, headings, snippet: { title: title || "(no title)", description: desc ?? "(no description: Google will pick text from the page)", url } };
 }
 
-export function useSeo(path: string): SeoState {
+export function useSeo(path: string, enabled = true): SeoState {
   const [s, setS] = useState<Pick<SeoState, "checks" | "headings" | "snippet">>({ checks: null, headings: [], snippet: null });
   const [running, setRunning] = useState(false);
   const run = useCallback(() => {
@@ -148,9 +148,10 @@ export function useSeo(path: string): SeoState {
       .finally(() => setRunning(false));
   }, []);
   useEffect(() => {
+    if (!enabled) return;
     const t = setTimeout(run, 1200); // Next updates <head> after a client-side navigation
     return () => clearTimeout(t);
-  }, [path, run]);
+  }, [path, run, enabled]);
   return { ...s, running, run, failing: s.checks?.filter((x) => x.status === "fail").length ?? 0 };
 }
 

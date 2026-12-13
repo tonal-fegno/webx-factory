@@ -32,14 +32,32 @@ if any trace of it reaches `out/`.
 | --- | --- |
 | `npm run dev` | on |
 | `npm run preview` (build + local server with the relay) | on |
-| Vercel preview deployment (`VERCEL_ENV=preview`) | on (feedback downloads as .json until a hosted relay exists) |
+| Vercel preview deployment (`VERCEL_ENV=preview`) | on (set `WEBX_HUB_URL` to use a hosted hub, otherwise bugs download as .json) |
+| Any other host (AWS, Oracle…) | `WEBX_TOOLBAR=1 WEBX_HUB_URL=https://<hub> npm run build`, deploy `out/` |
 | `npm run build`, `npm run gates`, Vercel production | **off** |
 | Force either way | `WEBX_TOOLBAR=1` / `WEBX_TOOLBAR=0` |
 
+## Who sees what
+
+| Who | How | Sees |
+| --- | --- | --- |
+| Team | GitHub login through the [WebX Hub](../hub/README.md) (automatic on your own machine with `npm run preview`) | All panels. Write access to the repo adds **Fix with AI**. "Client link" copies the link for the client. |
+| Client | Preview link with `?webx=<key>` | Comment only: name, note, point at the element, screenshot goes along. |
+| Anyone else | Plain preview URL | Nothing (or a small "Team login" button when login is set up). |
+
+On your own machine, "Client view" in the bar shows the client experience; "Team view" switches back.
+
+## Fix with AI
+
+Recent bugs in the Feedback panel have **Fix with AI** (team with write access) and **Copy for Claude** (fix it
+locally). Fix with AI: hub → `repository_dispatch` → `.github/workflows/webx-fix.yml` → Claude Code runs
+`/fix-feedback` in GitHub Actions → `npm run gates` → PR (draft if gates fail). The toolbar follows it:
+queued → AI is fixing → PR ready. Review and merge on GitHub as usual.
+
 ## Feedback relay and Zoho Sprints
 
-`npm run preview` serves `out/` with the production headers and a same-origin relay at `/__webx/*`, so the site's CSP
-needs no change. Every bug is saved to `qa/feedback/WX-<n>.json` + `.jpg` (git-ignored). If Zoho credentials are in
+`npm run preview` serves `out/` with the production headers and the WebX Hub on the same origin (`/__webx/*`), so
+the site's CSP needs no change. For shared previews, run the hub on a server: see [hub/README.md](../hub/README.md). Every bug is saved to `qa/feedback/WX-<n>.json` + `.jpg` (git-ignored). If Zoho credentials are in
 `.env.local`, the relay also creates a **Bug** in the project backlog and attaches the screenshot:
 
 ```bash

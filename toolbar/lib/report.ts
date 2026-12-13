@@ -1,4 +1,5 @@
 import { HOST_ID } from "./dom";
+import { api } from "./hub";
 import { vitalsSnapshot } from "./store";
 import type { Draft } from "./types";
 
@@ -133,15 +134,18 @@ export async function screenshot(d: Draft): Promise<string | null> {
 
 export type SendResult = { ok: true; mode: "zoho" | "local"; key: string; url?: string; file?: string; warning?: string } | { ok: false; mode: "offline"; error: string };
 
-/** Send to the preview relay (scripts/webx-preview.mjs). Without a relay (e.g. a Vercel preview), download the bug instead. */
-export async function send(d: Draft, shot: string | null): Promise<SendResult> {
+/** Send to the WebX Hub (same origin in npm run preview, or the hosted hub). Without a relay (e.g. a Vercel preview), download the bug instead. */
+export async function send(d: Draft, shot: string | null, author?: string): Promise<SendResult> {
   const context = collectContext();
   const description = toMarkdown(d, context);
-  const payload = { ...d, description, context, screenshot: shot };
+  const payload = { ...d, description, context, screenshot: shot, author };
   try {
-    const r = await fetch("/__webx/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
+    const r = await api("/feedback", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) });
     if (r.ok) return await r.json();
-    if (r.status !== 404 && r.status !== 405) return { ok: false, mode: "offline", error: (await r.text()).slice(0, 300) };
+    if (r.status !== 404 && r.status !== 405) {
+      const j = await r.json().catch(() => null);
+      return { ok: false, mode: "offline", error: j?.error ?? `Hub error ${r.status}` };
+    }
   } catch {
     /* no relay */
   }
@@ -153,4 +157,9 @@ export async function send(d: Draft, shot: string | null): Promise<SendResult> {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   await navigator.clipboard?.writeText(`${d.title}\n\n${description}`).catch(() => {});
   return { ok: false, mode: "offline", error: "No preview relay here. Bug saved as a .json download and copied to the clipboard." };
+}
+
+/** Prompt for fixing locally: paste into Claude Code (VS Code, terminal) in the site's repo. */
+export function claudePrompt(key: string, title: string, description: string) {
+  return [`/fix-feedback ${key}`, "", `If qa/feedback/${key}.json is not on this machine, here is the bug:`, "", `Title: ${title}`, description].join("\n");
 }

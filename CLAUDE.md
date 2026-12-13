@@ -55,6 +55,7 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 | `vercel.json` | Security headers + CSP | Add a third-party domain to the CSP **only** when you add that service. |
 | `qa/` | Quality gates | `npm run gates`. |
 | `toolbar/` | WebX preview toolbar (`<WebxToolbar />` in the layout) | Preview builds only; never ships to production (`toolbar` gate). See `toolbar/README.md`. |
+| `hub/` | WebX Hub: team login, client comments, bug store, Zoho, Fix with AI dispatch | Node, no deps, Docker. Secrets live only here. See `hub/README.md`. |
 | `qa/feedback/` | Bugs sent from the toolbar (`WX-<n>.json` + screenshot) | Git-ignored. Fix with `/fix-feedback WX-<n>`. |
 
 ## Design principles (why our sites don't look AI-generated)

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { api } from "../lib/hub";
 
 type Gate = { name: string; pass: boolean; summary: string };
 type GatesReport = { ok: boolean; time: string; commit?: string; results: Gate[] };
@@ -7,7 +8,7 @@ type GatesReport = { ok: boolean; time: string; commit?: string; results: Gate[]
 export function GatesPanel() {
   const [data, setData] = useState<GatesReport | null | "none">(null);
   useEffect(() => {
-    fetch("/__webx/gates.json", { cache: "no-store" })
+    api("/gates.json")
       .then((r) => (r.ok ? r.json() : { none: true }))
       .then((j) => (j.none ? "none" : j))
       .then(setData)

@@ -54,6 +54,9 @@ export function vercelHeaders({ local = true } = {}) {
     // Plain http on localhost: HSTS and upgrade-insecure-requests would break local testing.
     delete H["Strict-Transport-Security"];
     if (H["Content-Security-Policy"]) H["Content-Security-Policy"] = H["Content-Security-Policy"].replace(/;\s*upgrade-insecure-requests/, "");
+    // A preview built against a hosted WebX Hub must be allowed to call it.
+    if (process.env.WEBX_HUB_URL && H["Content-Security-Policy"])
+      H["Content-Security-Policy"] = H["Content-Security-Policy"].replace(/connect-src ([^;]*)/, `connect-src $1 ${new URL(process.env.WEBX_HUB_URL).origin}`);
   }
   return H;
 }

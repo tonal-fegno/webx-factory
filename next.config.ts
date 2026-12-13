@@ -18,12 +18,30 @@ function commit() {
   }
 }
 
+/** owner/name of this repo: the hub uses it to check team access and to start the fix workflow. */
+function site() {
+  if (process.env.WEBX_SITE) return process.env.WEBX_SITE;
+  try {
+    const url = execSync("git remote get-url origin", { stdio: ["ignore", "pipe", "ignore"] }).toString();
+    return url.match(/github\.com[/:]([^/\s]+\/[^/\s]+?)(?:\.git)?\s*$/)?.[1] ?? "local/site";
+  } catch {
+    return "local/site";
+  }
+}
+
 const nextConfig: NextConfig = {
   output: "export",
   trailingSlash: true,
   images: { unoptimized: true },
   poweredByHeader: false,
-  env: toolbarOn ? { NEXT_PUBLIC_WEBX_COMMIT: commit() } : {},
+  env: toolbarOn
+    ? {
+        NEXT_PUBLIC_WEBX_COMMIT: commit(),
+        NEXT_PUBLIC_WEBX_SITE: site(),
+        // Hosted hub (Oracle/AWS/…); empty = same origin (npm run preview). Add it to the preview's CSP connect-src.
+        NEXT_PUBLIC_WEBX_HUB: (process.env.WEBX_HUB_URL ?? "").replace(/\/$/, ""),
+      }
+    : {},
   turbopack: {
     resolveAlias: {
       "@webx/toolbar": toolbarOn ? "./toolbar/index.tsx" : "./toolbar/off.tsx",

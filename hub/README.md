@@ -1,0 +1,54 @@
+# WebX Hub
+
+The small backend behind the preview toolbar. One hub serves every client site. Plain Node 22, no dependencies,
+so it runs on anything: Oracle Cloud free-tier VM, AWS, a spare server. `npm run preview` runs the same code on
+your own machine (same origin, no login: you are the team).
+
+What it does:
+
+- **Team login** with GitHub (popup). The hub checks the person's permission on the site's repo with its own token:
+  write/maintain/admin → all panels + **Fix with AI**; read/triage → all panels, create bugs only.
+- **Client view**: anyone with the preview link `?webx=<key>` can leave comments (name + note + screenshot). Nothing else.
+  Visitors without the key see no toolbar (only a small "Team login" button when login is set up).
+- **Bugs**: saved on the hub (`$WEBX_DATA_DIR/<owner>__<repo>/WX-n.json` + `.jpg`) and, with `ZOHO_*`, created in Zoho Sprints.
+- **Fix with AI**: sends `repository_dispatch` (`webx-fix`) to the repo. `.github/workflows/webx-fix.yml` runs Claude Code
+  with `/fix-feedback`, runs the gates and opens a PR (draft if gates fail). The toolbar shows queued → running → PR ready.
+  Nothing is ever merged automatically.
+- Secrets (GitHub, Zoho, Anthropic) never reach the browser. The browser holds only a 12-hour signed session token.
+
+## One-time setup
+
+1. **GitHub OAuth app** (org Settings → Developer settings → OAuth Apps → New). Homepage: the hub URL.
+   Callback: `https://<hub>/__webx/auth/callback`. No scopes are requested. → `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`.
+2. **GitHub token for the hub**: fine-grained personal access token (or a GitHub App later) on the client repos with
+   Contents: read & write (to send the dispatch), Actions: read, Pull requests: read, Metadata: read. → `GITHUB_TOKEN`.
+3. **In each client repo** (from the webx-factory template, so the workflow is already there):
+   - Secret `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` (uses a Claude subscription).
+   - Settings → Actions → General → Workflow permissions → tick "Allow GitHub Actions to create and approve pull requests".
+4. **Run the hub** (Oracle VM with Docker):
+
+   ```bash
+   docker build -t webx-hub hub/
+   docker run -d --name webx-hub --restart unless-stopped -p 8787:8787 -v webx-data:/data --env-file hub.env webx-hub
+   ```
+
+   `hub.env`:
+
+   ```bash
+   WEBX_HUB_SECRET=<openssl rand -base64 32>
+   WEBX_HUB_URL=https://hub.example.com          # put Caddy/nginx with HTTPS in front of :8787
+   WEBX_SITES={"fegno/client-site":{"origins":["https://client-site-preview.example.com"]}}
+   GITHUB_CLIENT_ID=...
+   GITHUB_CLIENT_SECRET=...
+   GITHUB_TOKEN=...
+   # optional Zoho Sprints: see hub/zoho.mjs
+   ```
+
+5. **Build the preview against the hub**: `WEBX_TOOLBAR=1 WEBX_HUB_URL=https://hub.example.com npm run build`, deploy `out/`
+   wherever previews live (AWS, Vercel, Oracle), and add the hub origin to that preview's CSP `connect-src`.
+   Client link: `node hub/server.mjs key fegno/client-site` → `https://<preview>/?webx=<key>` (or "Client link" in the toolbar).
+
+## Fixing locally instead
+
+Every bug has **Copy for Claude**: it copies `/fix-feedback WX-n` plus the full report. Paste it into Claude Code in
+VS Code or the terminal in the site's repo. Same skill, your machine, your review.

@@ -8,6 +8,7 @@ import { Icon } from "./icons";
 import { HOST_ID, describe, isToolbar } from "./lib/dom";
 import { useLogs, useVitals, fmtVital, THRESHOLDS } from "./lib/store";
 import type { Draft, Target } from "./lib/types";
+import { useSession, login, logout, setForcedView, clientLink, type Session } from "./lib/hub";
 import { FeedbackPanel } from "./panels/Feedback";
 import { ConsolePanel } from "./panels/Console";
 import { SpeedPanel } from "./panels/Speed";
@@ -48,11 +49,22 @@ export type Highlight = (rect: Target["rect"] | null, label?: string) => void;
 
 export default function Toolbar() {
   const [root] = useState(getShadow);
-  return createPortal(<App />, root);
+  const session = useSession();
+  // Public visitors of a preview (no key, no login, no login configured) see nothing at all.
+  if (!session || (session.view === "visitor" && !session.features.login)) return null;
+  return createPortal(<App session={session} />, root);
 }
 
-function App() {
+function App({ session }: { session: Session }) {
   const path = usePathname();
+  const team = session.view === "team" || session.view === "offline";
+  const client = session.view === "client";
+  const [loginError, setLoginError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!loginError) return;
+    const t = setTimeout(() => setLoginError(null), 4000);
+    return () => clearTimeout(t);
+  }, [loginError]);
   const [tab, setTab] = useState<Tab | null>(null);
   const [hidden, setHidden] = useState(false);
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -61,10 +73,10 @@ function App() {
 
   const logs = useLogs();
   const vitals = useVitals();
-  const axe = useAxe(path);
-  const sec = useSecurity(path);
-  const seo = useSeo(path);
-  const imgs = useImages(path);
+  const axe = useAxe(path, team);
+  const sec = useSecurity(path, team);
+  const seo = useSeo(path, team);
+  const imgs = useImages(path, team);
 
   const report: Report = useCallback((d) => {
     setDraft({ title: "", note: "", type: "Bug", priority: "Medium", ...d });
@@ -161,7 +173,7 @@ function App() {
       {tab && (
         <section className="panel" id="wx-panel" role="tabpanel" aria-label={TITLES[tab]}>
           <div className="ph">
-            <h2>{TITLES[tab]}</h2>
+            <h2>{client && tab === "feedback" ? "Leave a comment" : TITLES[tab]}</h2>
             <button type="button" className="tab" aria-label="Close panel" onClick={() => setTab(null)}>
               {Icon.close}
             </button>
@@ -169,6 +181,7 @@ function App() {
           <div className="pb">
             {tab === "feedback" && (
               <FeedbackPanel
+                session={session}
                 draft={draft}
                 setDraft={setDraft}
                 onPick={() => {
@@ -193,23 +206,94 @@ function App() {
         <button type="button" className="logo" title="WebX preview toolbar · Alt+Shift+W hides it" aria-label="Hide WebX toolbar (Alt+Shift+W)" onClick={() => setHidden(true)}>
           W
         </button>
-        <div role="tablist" aria-label="Toolbar panels" className="row" style={{ gap: 2, flexWrap: "nowrap" }}>
-          {tabBtn("feedback", Icon.feedback, "Feedback")}
-          <span className="sep" />
-          {tabBtn("console", Icon.console, "Console", errors > 0 && <span className="badge bad">{errors}</span>)}
-          {tabBtn(
-            "speed",
-            Icon.speed,
-            "Speed",
-            lcp && <span className={`badge ${lcp.rating === "good" ? "good" : lcp.rating === "poor" ? "bad" : "mid"}`} title={`LCP ≤ ${THRESHOLDS.LCP[0]} ms is good`}>{fmtVital("LCP", lcp.value)}</span>,
-          )}
-          {tabBtn("images", Icon.images, "Images", imgs.images && <span className={`badge ${imgs.issues ? "mid" : "good"}`}>{imgs.issues}</span>)}
-          {tabBtn("seo", Icon.seo, "SEO", seo.checks && <span className={`badge ${seo.failing ? "bad" : "good"}`}>{seo.failing}</span>)}
-          {tabBtn("a11y", Icon.a11y, "A11y", axe.result && <span className={`badge ${axe.result.violations.length ? "bad" : "good"}`}>{axe.result.violations.length}</span>)}
-          {tabBtn("security", Icon.security, "Security", sec.checks && <span className={`badge ${sec.failing ? "bad" : "good"}`}>{sec.failing}</span>)}
-          {tabBtn("gates", Icon.gates, "Gates")}
-        </div>
+        {session.view === "visitor" ? (
+          <button type="button" className="tab" onClick={() => login().then(setLoginError)}>
+            Team login
+          </button>
+        ) : (
+          <div role="tablist" aria-label="Toolbar panels" className="row" style={{ gap: 2, flexWrap: "nowrap" }}>
+            {client ? (
+              tabBtn("feedback", Icon.feedback, "Comment")
+            ) : (
+              <>
+                {tabBtn("feedback", Icon.feedback, "Feedback")}
+                <span className="sep" />
+                {tabBtn("console", Icon.console, "Console", errors > 0 && <span className="badge bad">{errors}</span>)}
+                {tabBtn(
+                  "speed",
+                  Icon.speed,
+                  "Speed",
+                  lcp && <span className={`badge ${lcp.rating === "good" ? "good" : lcp.rating === "poor" ? "bad" : "mid"}`} title={`LCP ≤ ${THRESHOLDS.LCP[0]} ms is good`}>{fmtVital("LCP", lcp.value)}</span>,
+                )}
+                {tabBtn("images", Icon.images, "Images", imgs.images && <span className={`badge ${imgs.issues ? "mid" : "good"}`}>{imgs.issues}</span>)}
+                {tabBtn("seo", Icon.seo, "SEO", seo.checks && <span className={`badge ${seo.failing ? "bad" : "good"}`}>{seo.failing}</span>)}
+                {tabBtn("a11y", Icon.a11y, "A11y", axe.result && <span className={`badge ${axe.result.violations.length ? "bad" : "good"}`}>{axe.result.violations.length}</span>)}
+                {tabBtn("security", Icon.security, "Security", sec.checks && <span className={`badge ${sec.failing ? "bad" : "good"}`}>{sec.failing}</span>)}
+                {tabBtn("gates", Icon.gates, "Gates")}
+              </>
+            )}
+          </div>
+        )}
+        <span className="sep" />
+        <Who session={session} onError={setLoginError} />
       </nav>
+      {loginError && (
+        <p className="pickhint" role="status" style={{ top: "auto", bottom: 64 }}>
+          {loginError}
+        </p>
+      )}
     </div>
   );
+}
+
+/** Who is using the toolbar: GitHub user (logout), local team (switch to the client view for demos), or client. */
+function Who({ session, onError }: { session: Session; onError: (e: string | null) => void }) {
+  if (session.view === "team" && session.user && session.user !== "local")
+    return (
+      <>
+      {session.previewKey && (
+        <button type="button" className="tab" title="Copy the link to send the client" onClick={() => navigator.clipboard.writeText(clientLink(session.previewKey!)).then(() => onError("Client link copied. Send it to the client."))}>
+          Client link
+        </button>
+      )}
+      <button type="button" className="tab" onClick={logout} title={`Signed in as ${session.user} (${session.perm}). Click to sign out.`}>
+        {/* no avatar image: the preview's CSP only allows images from the site itself */}
+        <span className="logo" aria-hidden="true" style={{ width: 22, height: 22, fontSize: 11 }}>
+          {session.user[0].toUpperCase()}
+        </span>
+        <span className="lbl">{session.user}</span>
+      </button>
+      </>
+    );
+  if (session.view === "team")
+    return (
+      <>
+        {session.previewKey && (
+          <button
+            type="button"
+            className="tab"
+            title="Copy the link to send the client: they can leave comments, nothing else"
+            onClick={() => navigator.clipboard.writeText(clientLink(session.previewKey!)).then(() => onError("Client link copied. Send it to the client."))}
+          >
+            Client link
+          </button>
+        )}
+        {session.user === "local" && (
+          <button type="button" className="tab" onClick={() => setForcedView("client", session.previewKey)} title="See what a client sees">
+            Client view
+          </button>
+        )}
+      </>
+    );
+  if (session.view === "client")
+    return session.features.login ? (
+      <button type="button" className="tab" onClick={() => login().then(onError)}>
+        Team login
+      </button>
+    ) : (
+      <button type="button" className="tab" onClick={() => setForcedView(null)} title="Back to the team view (only on your own machine)">
+        Team view
+      </button>
+    );
+  return null;
 }

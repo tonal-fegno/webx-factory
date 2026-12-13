@@ -94,7 +94,7 @@ function scan(): Img[] {
   return out.toSorted((a, b) => order[a.level] - order[b.level] || (b.bytes ?? 0) - (a.bytes ?? 0));
 }
 
-export function useImages(path: string): ImagesState {
+export function useImages(path: string, enabled = true): ImagesState {
   const [images, setImages] = useState<Img[] | null>(null);
   const [running, setRunning] = useState(false);
   const run = useCallback(() => {
@@ -106,9 +106,10 @@ export function useImages(path: string): ImagesState {
     });
   }, []);
   useEffect(() => {
+    if (!enabled) return;
     const t = setTimeout(run, 2000);
     return () => clearTimeout(t);
-  }, [path, run]);
+  }, [path, run, enabled]);
   return { images, running, run, issues: images?.filter((i) => i.level !== "good").length ?? 0 };
 }
 

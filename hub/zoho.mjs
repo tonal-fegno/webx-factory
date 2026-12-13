@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Zoho Sprints client for the WebX preview relay. Credentials come from .env.local (never committed):
+// Zoho Sprints client for the WebX Hub. Credentials come from .env.local (never committed):
 //
 //   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN   Self Client at https://api-console.zoho.com, scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
 //   ZOHO_TEAM_ID        workspace id (fegnotechnologies = 749042612)
@@ -8,7 +8,7 @@
 //             ZOHO_ACCOUNTS_URL (default https://accounts.zoho.com), ZOHO_SPRINTS_API (default https://sprintsapi.zoho.com/zsapi),
 //             ZOHO_ITEM_URL (link template, {team} {project} {itemId} {itemNo})
 //
-//   node scripts/zoho.mjs check     verify the credentials and print the ids the relay will use
+//   node hub/zoho.mjs check     verify the credentials and print the ids the relay will use
 const env = process.env;
 const REQUIRED = ["ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET", "ZOHO_REFRESH_TOKEN", "ZOHO_TEAM_ID", "ZOHO_PROJECT_ID"];
 export const zohoConfigured = () => REQUIRED.every((k) => env[k]);
@@ -116,5 +116,5 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.exit(1);
     }
     console.log(await resolveIds());
-  } else console.log("usage: node scripts/zoho.mjs check");
+  } else console.log("usage: node hub/zoho.mjs check");
 }

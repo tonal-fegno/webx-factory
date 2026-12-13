@@ -21,7 +21,7 @@ function houseRules(): HouseIssue[] {
   return out;
 }
 
-export function useAxe(path: string): AxeState {
+export function useAxe(path: string, enabled = true): AxeState {
   const [state, setState] = useState<Omit<AxeState, "run">>({ running: false, result: null, house: [] });
   const run = useCallback(async () => {
     setState((s) => ({ ...s, running: true, error: undefined }));
@@ -39,9 +39,10 @@ export function useAxe(path: string): AxeState {
   }, []);
   // Re-check on every page, after reveal animations have had a moment to settle.
   useEffect(() => {
+    if (!enabled) return;
     const t = setTimeout(run, 2500);
     return () => clearTimeout(t);
-  }, [path, run]);
+  }, [path, run, enabled]);
   return { ...state, run };
 }
 

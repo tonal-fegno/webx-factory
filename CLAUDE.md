@@ -12,7 +12,8 @@ Every new client site is created from this template, so these rules apply to eve
 | --- | --- | --- | --- |
 | 0 | `/ship-site` | runs the whole pipeline below with checkpoints | — |
 | 1 | `/brief-to-plan` | `docs/plan.md`, `src/content/site.ts` filled, questions for the client ✋ | — |
-| 2 | `/design-direction` | `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
+| 2a | `/design-research` | `docs/research.md`: 8–12 references, section ideas, new blocks needed | `designer` |
+| 2b | `/design-direction` | `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
 | 3 | `/build-site` | pages composed from blocks, images processed, OG image | `builder` |
 | 4 | `/quality-gates` | `qa/report/report.md`, all gates green | `qa-reviewer` → `builder` fixes |
 | 5 | `/launch-checklist` | `docs/launch.md` ticked, handover notes ✋ | — |

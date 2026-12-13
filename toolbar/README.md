@@ -64,7 +64,7 @@ the site's CSP needs no change. For shared previews, run the hub on a server: se
 ZOHO_CLIENT_ID=...            # api-console.zoho.com → Self Client
 ZOHO_CLIENT_SECRET=...
 ZOHO_REFRESH_TOKEN=...        # scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
-ZOHO_TEAM_ID=749042612        # fegnotechnologies workspace
+ZOHO_TEAM_ID=...              # Zoho Sprints workspace (team) id
 ZOHO_PROJECT_ID=...           # the client's Sprints project
 npm run zoho:check            # verifies and prints the backlog, Bug type and priority ids
 ```

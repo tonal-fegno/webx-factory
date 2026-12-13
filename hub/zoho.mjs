@@ -2,7 +2,7 @@
 // Zoho Sprints client for the WebX Hub. Credentials come from .env.local (never committed):
 //
 //   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN   Self Client at https://api-console.zoho.com, scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
-//   ZOHO_TEAM_ID        workspace id (fegnotechnologies = 749042612)
+//   ZOHO_TEAM_ID        workspace (team) id: Zoho Sprints → Settings, or the number in the Sprints URL
 //   ZOHO_PROJECT_ID     project the bugs go to
 //   optional: ZOHO_SPRINT_ID (default: the project's backlog), ZOHO_BUG_TYPE_ID, ZOHO_PRIORITY_<LOW|MEDIUM|HIGH>_ID,
 //             ZOHO_ACCOUNTS_URL (default https://accounts.zoho.com), ZOHO_SPRINTS_API (default https://sprintsapi.zoho.com/zsapi),
@@ -94,7 +94,7 @@ export async function createBug({ title, description, priority = "Medium" }) {
   const itemId = find(d, /^(itemId|addedItemId)$/i) ?? find(d, /itemid/i);
   const itemNo = find(d, /^itemNo$/i) ?? "";
   const tpl = env.ZOHO_ITEM_URL ?? "https://sprints.zoho.com/team/{team}";
-  const url = tpl.replace("{team}", env.ZOHO_TEAM_NAME ?? "fegnotechnologies").replace("{project}", i.projNo).replace("{itemId}", itemId ?? "").replace("{itemNo}", itemNo);
+  const url = tpl.replace("{team}", env.ZOHO_TEAM_NAME ?? "").replace("{project}", i.projNo).replace("{itemId}", itemId ?? "").replace("{itemNo}", itemNo);
   return { itemId, itemNo, url };
 }
 

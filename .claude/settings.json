@@ -1,10 +1,27 @@
 {
   "extraKnownMarketplaces": {
     "googlechrome": {
-      "source": { "source": "github", "repo": "GoogleChrome/modern-web-guidance" }
+      "source": {
+        "source": "github",
+        "repo": "GoogleChrome/modern-web-guidance"
+      }
     }
   },
   "enabledPlugins": {
     "modern-web-guidance@googlechrome": true
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|MultiEdit|Write|NotebookEdit|Grep|Glob|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR\"/.claude/hooks/guard-secrets.mjs",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
   }
 }

@@ -48,6 +48,18 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 | `StackCards` | items `{title, body, image, alt, tag}` | Services, programmes, case studies | Sticky cards stack. CSS only. |
 | `HoverRevealList` | items `{title, meta, href, image}` | Projects, services, menus | Big rows; the picture follows the pointer. Thumbnails on touch. |
 | `ExpandingGallery` | items `{image, alt, title, meta}` | Rooms, products, moods | Hovered or focused strip widens. CSS only. Phones: stacked. |
+| `Bento` | 5 items `{title, body, image?}` | Software features, a product and its details | One lead card large, four small. |
+| `TabsTour` | `id`, `label`, items `{label, title, body, visual}` | Software: 3–6 jobs | ARIA tabs, arrow keys, never timed; hidden panels are `hidden="until-found"`. |
+| `AppFrame` | `title`, `browser`, `ratio` | The real product UI | Screenshot in simple window chrome. Client screenshots only. |
+| `QuoteStat` | `quote`, `name`, `role`, `stat`, `statLabel` | B2B, services | Named quote beside one number. Real only. |
+| `ServicesList` | items `{name, line, price, href}`, image | Clinics, firms, trades | Rows with price-from beside a sticky photo. Not icon cards. |
+| `PeekList` | items `{name, line, image, alt}` | Rooms, treatments, breads | Photo follows hover, focus or tap (buttons, `aria-pressed`). |
+| `PhotoPair` | 2 items `{image, alt, caption}`, `offset` | Inside/out, detail/whole | Light section between heavy ones. |
+| `TimelineRail` | items `{date, title, body}` | History, releases, phases | Horizontal rail on desktop, vertical on phones. Real dates. |
+| `PricingPlans` | plans `{name, line, monthly, yearly, per, features, cta, recommended}` | Software, memberships | Monthly/yearly switch with radios + `:has()`, no JS. |
+| `ComparisonTable` | `columns`, rows `{label, cells}`, `highlight` | Plans, models, "us vs today" | Real `<table>` in a focusable region; sticky first column. |
+| `VisitInfo` | `address`, `mapUrl`, `hours`, `facts`, image | Places, showrooms | Address large, hours and facts as rows, map link (no embed). |
+| `CloseWord` | `title`, `cta`, `word` | Last section (not on a place) | CTA, then the name huge across the page (decorative). |
 
 Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AVIF/WebP `<picture>` from the manifest), `Reveal` (fade-up on scroll), `Section` (`tone="bg" | "surface" | "accent"`, `border`, `tight`), `Eyebrow`, `Logo` (monogram until a logo is set), `JsonLd`, `MotionProvider`, `SmoothScroll`.
 
@@ -60,7 +72,7 @@ Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AV
 
 Blocks that came out of a client project and proved useful go back into this repo through a PR, so the library grows with every site.
 
-Scroll and hover moments are demoed at `/blocks/motion`. Use one or two moments per page, never three. Grow the library with the `block-harvest` skill.
+Scroll and hover moments are demoed at `/blocks/motion`, section blocks (pricing, proof, tours, services, visit, closings) at `/blocks/sections`. Use one or two moments per page, never three. Grow the library with the `block-harvest` skill.
 
 ## Themes
 

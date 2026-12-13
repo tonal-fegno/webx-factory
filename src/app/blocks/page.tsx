@@ -31,6 +31,9 @@ export default function Blocks() {
   return (
     <>
       <p className="fixed bottom-4 right-4 z-40">
+        <Link href="/blocks/sections/" className="mr-2 rounded-full bg-fg px-5 py-3 text-sm font-semibold text-bg shadow-lg">
+          Section blocks →
+        </Link>
         <Link href="/blocks/motion/" className="rounded-full bg-accent px-5 py-3 text-sm font-semibold text-on-accent shadow-lg">
           Scroll &amp; hover moments →
         </Link>

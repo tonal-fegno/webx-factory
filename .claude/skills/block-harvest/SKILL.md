@@ -36,13 +36,14 @@ Run this between projects, one **category** per run (e.g. "scroll moments", "her
    - all text in the DOM from the first paint (no content behind JS); decorative layers `aria-hidden`;
    - reduced motion: a calm still version; phones: a simpler layout (stacked or native swipe), no pinning;
    - if reduced motion changes the markup, use `useReduced()` from `src/lib/useReduced.ts` (hydration-safe), not Motion's hook;
-   - no array-index keys (React Doctor), 24px tap targets, focus visible, scroll regions focusable.
-   Export from `src/blocks/index.ts`, add a demo to `/blocks` (layout blocks) or `/blocks/motion` (scroll and hover moments),
+   - no array-index keys (React Doctor), 24px tap targets, focus visible, scroll regions focusable and `relative`
+     (an `sr-only` child, e.g. a table caption, otherwise escapes the scroller and makes the page scroll sideways).
+   Export from `src/blocks/index.ts`, add a demo to `/blocks/sections` (section layouts), `/blocks/motion` (scroll and hover moments) or `/blocks`,
    and a row to `docs/blocks.md` with "use for" and the one-or-two-moments-per-page rule where it applies.
 6. **Check**: `npx tsc --noEmit && npx eslint src`, then axe on the catalogue page with and without reduced motion
    (the catalogue is noindex, so `npm run gates` doesn't test it), no horizontal overflow at 360 and 1440, no hydration errors in
    the console, and look at scroll-step screenshots (every 700px) of each block mid-animation and at rest. Then `npm run gates`.
-7. **PR** with the gap table link, before/after block count, and a contact sheet of the new blocks.
+7. **PR** with the gap table link (batch 2 example: `docs/harvest/2026-12-13-sections.md`), before/after block count, and a contact sheet of the new blocks.
 
 ## Rules
 - Rebuild the *idea*, never copy another site's code, copy, images or brand look.

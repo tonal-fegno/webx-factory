@@ -39,9 +39,9 @@ export function Header({ variant = LAYOUT.header, inline = false }: { variant?: 
   const id = `nav-${variant}${inline ? "-demo" : ""}`;
 
   const brand = (centred: boolean) => (
-    <Link href="/" className={`flex items-center gap-3 ${centred ? "md:flex-col md:gap-1" : ""}`} aria-label={`${SITE.shortName} home`}>
+    <Link href="/" className={`flex items-center gap-3 ${centred ? "md:flex-col md:gap-1" : ""}`}>
       <Logo size={centred ? 34 : 40} />
-      <span className={`hidden font-bold uppercase tracking-[0.14em] sm:block ${centred ? "text-xs" : "text-sm"}`}>{SITE.shortName}</span>
+      <span className={`max-sm:sr-only font-bold uppercase tracking-[0.14em] sm:block ${centred ? "text-xs" : "text-sm"}`}>{SITE.shortName}</span>
     </Link>
   );
   const links = (

@@ -21,7 +21,7 @@ export function PageHero({
   watermark?: string;
 }) {
   return (
-    <section className="grain relative isolate overflow-hidden pb-16 pt-36 md:pb-24 md:pt-44">
+    <section aria-labelledby="page-title" className="grain relative isolate overflow-hidden pb-16 pt-36 md:pb-24 md:pt-44">
       {watermark && (
         <span
           aria-hidden
@@ -33,7 +33,7 @@ export function PageHero({
         {/* No <Reveal> here: the h1 is often the LCP element and must not wait for hydration. */}
         <div className="animate-rise md:col-span-7">
           <Eyebrow className="mb-6">{eyebrow}</Eyebrow>
-          <h1 className="display text-[clamp(3.25rem,10vw,8rem)]">{title}</h1>
+          <h1 id="page-title" className="display text-[clamp(3.25rem,10vw,8rem)]">{title}</h1>
           <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">{lead}</p>
         </div>
         {image && (

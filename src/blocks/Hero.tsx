@@ -59,7 +59,7 @@ function Copy({ eyebrow, lines, outlineLine, lead, primary, secondary, center, o
           {eyebrow}
         </m.p>
       )}
-      <h1 className="display text-[clamp(3.2rem,8.4vw,8rem)] [filter:drop-shadow(var(--hero-shadow))]">
+      <h1 id="hero-title" className="display text-[clamp(3.2rem,8.4vw,8rem)] [filter:drop-shadow(var(--hero-shadow))]">
         {lines.map((l, i) => (
           <Line
             key={l}
@@ -98,7 +98,7 @@ export function Hero(props: HeroProps) {
 
   if (variant === "center") {
     return (
-      <section ref={ref} className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28 text-center">
+      <section aria-labelledby="hero-title" ref={ref} className="relative isolate flex min-h-[100svh] items-center overflow-hidden pb-16 pt-28 text-center">
         <m.div style={{ y: photoY }} className="absolute inset-0 -z-20">
           <Pic name={image} alt={imageAlt} sizes="100vw" priority className="h-full w-full object-cover" />
         </m.div>
@@ -112,7 +112,7 @@ export function Hero(props: HeroProps) {
 
   if (variant === "split") {
     return (
-      <section ref={ref} className="relative isolate overflow-hidden pb-16 pt-32 md:pb-24 md:pt-40">
+      <section aria-labelledby="hero-title" ref={ref} className="relative isolate overflow-hidden pb-16 pt-32 md:pb-24 md:pt-40">
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-5 sm:px-8 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <Copy {...props} />
@@ -135,7 +135,7 @@ export function Hero(props: HeroProps) {
 
   // spotlight
   return (
-    <section ref={ref} className="grain relative isolate flex min-h-[100svh] items-end overflow-hidden pb-14 pt-28 md:items-center md:pb-0">
+    <section aria-labelledby="hero-title" ref={ref} className="grain relative isolate flex min-h-[100svh] items-end overflow-hidden pb-14 pt-28 md:items-center md:pb-0">
       <m.div
         aria-hidden
         className="absolute right-[-30vw] top-[12svh] -z-10 aspect-square w-[95vw] rounded-full bg-accent md:right-[-6vw] md:top-1/2 md:w-[52vw] md:-translate-y-1/2"

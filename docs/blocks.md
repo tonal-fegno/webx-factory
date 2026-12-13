@@ -5,8 +5,8 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 
 | Block | Variants / options | Use for | Notes |
 | --- | --- | --- | --- |
-| `Header` | — | Every page (in layout) | Reads `SITE`, `NAV`, `PRIMARY_CTA`. Transparent over hero, solid on scroll, full-screen mobile menu, Esc closes, skip link. |
-| `Footer` | `statement`, `watermark` | Every page (in layout) | Shows address/socials only when given. |
+| `Header` | `variant`: `classic` / `centre` / `split` (default from `LAYOUT.header` in site.ts) | Every page (in layout) | Reads `SITE`, `NAV`, `PRIMARY_CTA`. `classic` = logo left, links right (most sites). `centre` = logo centred, links left, CTA right (studios, brands). `split` = links left, big centred name (place businesses: bakery, restaurant, hotel). A `NAV` item with `menu: MenuCard[]` gets a picture-card dropdown (native `popover`, Esc/light dismiss, no JS listeners on document); use for 3–6 services/products. Mobile: `<dialog>` menu lists the sub-links. Demo: `/blocks/chrome`. |
+| `Footer` | `variant`: `columns` / `name` / `visit` / `statement` (default `LAYOUT.footer`), `statement`, `watermark` | Every page (in layout) | `columns` = classic. `name` = columns + huge brand name (decorative, sized to fit). `visit` = address, hours and directions first (place businesses; falls back to columns when no address). `statement` = rounded slab with a big closing line + CTA (services, SaaS). Shows address/socials only when given. |
 | `Hero` | `spotlight` · `split` · `center`; `watermark`, `outlineLine` | Home | spotlight = cut-out PNG on accent circle (needs `npm run cutout`). split = any portrait photo. center = full-bleed landscape photo. Scroll parallax, staggered headline. |
 | `PageHero` | `imageStyle="cutout" \| "frame"`, optional image, `watermark` | Inner pages | No JS needed to show (LCP-safe). |
 | `SectionHead` | `align="split" \| "center"`, `lead`, `watermark` | Top of most sections | |

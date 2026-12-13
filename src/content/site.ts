@@ -34,11 +34,33 @@ export const SITE = {
   themeColor: "#0a0a0a",
 } as const;
 
-export const NAV = [
+export type MenuCard = { href: string; label: string; line?: string; image?: ImageName; price?: string };
+export type NavItem = { href: string; label: string; menu?: MenuCard[] };
+
+// A NAV item with `menu` opens a panel of picture cards on desktop (rooms, programmes, products) and lists them in the mobile menu.
+export const NAV: NavItem[] = [
   { href: "/about/", label: "About" },
-  { href: "/services/", label: "Services" },
+  {
+    href: "/services/",
+    label: "Services",
+    menu: [
+      { href: "/services/#physio", label: "Physiotherapy", line: "One-to-one care", image: "service-1" },
+      { href: "/services/#sports", label: "Sports Rehab", line: "Back to your sport", image: "service-2" },
+      { href: "/services/#classes", label: "Movement Classes", line: "Six people a class", image: "service-3" },
+    ],
+  },
   { href: "/contact/", label: "Contact" },
-] as const;
+];
+
+/**
+ * Site chrome. header: "classic" (logo left, links right) · "centre" (links on the page axis) · "split" (links left, name centred:
+ * places, shops, studios). footer: "columns" · "name" (the name set huge) · "visit" (address, hours, way there: places) ·
+ * "statement" (one big line + button on a raised slab: software).
+ */
+export const LAYOUT: { header: "classic" | "centre" | "split"; footer: "columns" | "name" | "visit" | "statement" } = {
+  header: "classic",
+  footer: "columns",
+};
 
 export const PRIMARY_CTA = { href: "/contact/#enquire", label: "Book a visit" } as const;
 

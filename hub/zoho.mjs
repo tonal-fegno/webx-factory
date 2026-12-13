@@ -2,7 +2,7 @@
 // Zoho Sprints client for the WebX Hub. Credentials come from .env.local (never committed):
 //
 //   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN   Self Client at https://api-console.zoho.com, scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
-//   ZOHO_TEAM_ID        workspace id (fegnotechnologies = 749042612)
+//   ZOHO_TEAM_ID        workspace (team) id: Zoho Sprints → Settings, or the number in the Sprints URL
 //   ZOHO_PROJECT_ID     project the bugs go to
 //   optional: ZOHO_SPRINT_ID (default: the project's backlog), ZOHO_BUG_TYPE_ID, ZOHO_PRIORITY_<LOW|MEDIUM|HIGH>_ID,
 //             ZOHO_ACCOUNTS_URL (default https://accounts.zoho.com), ZOHO_SPRINTS_API (default https://sprintsapi.zoho.com/zsapi),

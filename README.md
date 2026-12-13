@@ -16,7 +16,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 | Image tools | `scripts/` | `images` (AVIF/WebP at 3 sizes + manifest), `cutout` (remove plain backgrounds for hero cut-outs), `og` (share image). |
 | Quality gates | `qa/` | Contrast, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
 | CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
-| Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
+| Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
 | Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |
 | Modern Web Guidance | `.claude/settings.json` | Chrome team's plugin, enabled for every repo from this template: Claude looks up current native HTML/CSS patterns before writing UI. |
 | Team rules | `CLAUDE.md` | Stack, folder rules, design principles, hard rules. Claude reads it on every task. |
@@ -25,15 +25,17 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 
 1. **New repo from this template.** On GitHub: *Use this template → Create a new repository* (private), name it `<client>-website`.
    (One-time: in this repo's *Settings → General*, tick **Template repository**.)
-2. **Open it in Claude Code** (web, desktop or CLI) and add the client's files to `brief/` (photos, logo, notes, documents).
-3. **Run `/ship-site`.** Claude works through the pipeline and stops at each checkpoint:
+2. **Install the design skills** once per clone: `npm run skills` (taste-skill + Vercel web-design-guidelines, pinned in `skills-lock.json`).
+3. **Open it in Claude Code** (web, desktop or CLI) and add the client's files to `brief/` (photos, logo, notes, documents).
+4. **Run `/ship-site`.** Claude works through the pipeline and stops at each checkpoint:
    1. `/brief-to-plan` → `docs/plan.md`: sitemap, facts, copy, **questions for the client**. You review, send the questions.
-   2. `/design-direction` → 2–3 directions; you pick one → theme tokens, fonts, signature motif.
-   3. `/build-site` → pages from the Block Library, real images, SEO, form.
-   4. `/quality-gates` → all 8 gates green, screenshots reviewed.
-   5. PR → **Vercel preview** for the client.
-4. **Client feedback** comes back as issues / PR comments; Claude fixes in the same PR, gates re-run in CI.
-5. **Launch** with `/launch-checklist`: domain, env vars, form test, Search Console, handover.
+   2. `/design-research` → 8–12 reference sites (award sites + category leaders), section ideas, new blocks needed.
+   3. `/design-direction` → 2–3 directions seeded by the research; you pick one → theme tokens, fonts, signature motif.
+   4. `/build-site` → pages from the Block Library, real images, SEO, form.
+   5. `/quality-gates` → all 8 gates green, screenshots reviewed.
+   6. PR → **Vercel preview** for the client.
+5. **Client feedback** comes back as issues / PR comments; Claude fixes in the same PR, gates re-run in CI.
+6. **Launch** with `/launch-checklist`: domain, env vars, form test, Search Console, handover.
 
 You can also run any step on its own (e.g. `/quality-gates` on an existing site).
 

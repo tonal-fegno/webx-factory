@@ -136,7 +136,7 @@ export function ContactForm({
       </div>
       {status === "error" && (
         <p role="alert" className="text-sm text-accent-ink sm:col-span-2">
-          Something went wrong. Please call {SITE.phone} or email {SITE.email}.
+          Something went wrong. Please {SITE.phone ? `call ${SITE.phone} or ` : ""}email {SITE.email}.
         </p>
       )}
     </form>

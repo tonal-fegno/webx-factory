@@ -9,9 +9,10 @@ Run these skills in order. Keep a running time log in `docs/plan.md` (last secti
 
 1. **Brief → plan**: run the `brief-to-plan` skill.
    ✋ Stop. Show the human the sitemap, the facts table and the questions for the client. Wait for "go" (they may answer some questions first).
-2. **Design direction**: delegate to the `designer` agent, which runs the `design-direction` skill.
-   ✋ Stop. Show the 2–3 directions and the recommended one with `npm run dev` screenshots of the home hero in that theme. Wait for the pick.
-3. **Build**: delegate to the `builder` agent (`build-site` skill). Build all pages in one pass.
+2. **Design research**: delegate to the `designer` agent, which runs the `design-research` skill (`docs/research.md`: references, section ideas, new blocks needed).
+   **Design direction**: the `designer` agent then runs the `design-direction` skill, seeded by the research.
+   ✋ Stop. Show the research summary, the 2–3 directions and the recommended one with `npm run dev` screenshots of the home hero in that theme. Wait for the pick.
+3. **Build**: delegate to the `builder` agent (`build-site` skill). Build any new blocks from `docs/research.md` first (generic, added to `/blocks` and `docs/blocks.md`), then all pages in one pass.
 4. **Gates**: delegate to the `qa-reviewer` agent (`quality-gates` skill). If it reports failures, send the list back to `builder`, then re-run only the failed gates. Repeat until green (max 3 rounds, then report what is left).
 5. **Preview**: commit, push the branch, open a PR with the gates table. Vercel builds a preview per PR.
    ✋ Stop. Share the preview URL; client feedback comes back as issues or PR comments.
@@ -19,5 +20,6 @@ Run these skills in order. Keep a running time log in `docs/plan.md` (last secti
 
 Rules:
 - Never skip a ✋ checkpoint, even if the brief looks complete.
+- Never skip design research. Library blocks plus a new colour theme alone look generic (learned on the Kayal demo, 13 Dec).
 - Never invent facts to fill gaps. Missing info stays `null` and is listed for the client.
 - If a step is blocked on the client (photos, address), finish everything else and list exactly what is missing.

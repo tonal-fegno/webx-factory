@@ -32,9 +32,11 @@ export function CtaBand({
         </Reveal>
         <Reveal delay={0.1} className="mt-10 flex flex-wrap items-center gap-4">
           <Button href={cta.href} variant={accent ? "inverse" : "primary"}>{cta.label}</Button>
-          <a href={SITE.phoneHref} className="text-lg font-semibold underline decoration-current/40 underline-offset-8 hover:decoration-current">
-            or call {SITE.phone}
-          </a>
+          {SITE.phone && SITE.phoneHref && (
+            <a href={SITE.phoneHref} className="text-lg font-semibold underline decoration-current/40 underline-offset-8 hover:decoration-current">
+              or call {SITE.phone}
+            </a>
+          )}
         </Reveal>
       </div>
     </section>

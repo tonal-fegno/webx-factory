@@ -12,7 +12,8 @@ Every new client site is created from this template, so these rules apply to eve
 | --- | --- | --- | --- |
 | 0 | `/ship-site` | runs the whole pipeline below with checkpoints | — |
 | 1 | `/brief-to-plan` | `docs/plan.md`, `src/content/site.ts` filled, questions for the client ✋ | — |
-| 2 | `/design-direction` | `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
+| 2a | `/design-research` | `docs/research.md`: 8–12 references, section ideas, new blocks needed | `designer` |
+| 2b | `/design-direction` | `DESIGN.md` (tokens + rules), `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
 | 3 | `/build-site` | pages composed from blocks, images processed, OG image | `builder` |
 | 4 | `/quality-gates` | `qa/report/report.md`, all gates green | `qa-reviewer` → `builder` fixes |
 | 5 | `/launch-checklist` | `docs/launch.md` ticked, handover notes ✋ | — |
@@ -54,6 +55,12 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 | `qa/` | Quality gates | `npm run gates`. |
 
 ## Design principles (why our sites don't look AI-generated)
+
+Read `DESIGN.md` (repo root) before any UI work. Third-party design skills (run `npm run skills` once per clone):
+`design-taste-frontend` (taste-skill: photo, copy and section rules; use its rules, not its HTML stack) and
+`web-design-guidelines` (Vercel Web Interface Guidelines review, run in `/quality-gates`).
+
+0. **Photos lead.** A place business (bakery, cafe, clinic, shop) shows 8+ real photographs on the home page. No client photos yet: licensed stand-ins, listed for replacement. Never an illustration where a photo belongs. A product (app, streaming, SaaS) leads with its real UI or, for media, its stills; ask for screenshots early.
 
 1. **One signature move per site**, taken from the client's world (Dom's Academy: rising-sun circle + kanji; a bakery: flour-dust texture; a law firm: ruled ledger lines). Put it in the hero and echo it 2–3 times, not everywhere.
 2. **Real photos beat stock.** Cut-outs over an accent shape make ordinary client photos look art-directed (`scripts/` + `Hero variant="spotlight"`).

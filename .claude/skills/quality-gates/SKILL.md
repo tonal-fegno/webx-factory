@@ -30,3 +30,10 @@ The runner builds, serves `out/` with the exact headers from `vercel.json` (brot
 4. Done = all green + screenshots reviewed. Paste the summary table into the PR description.
 
 Do not lower thresholds or skip a gate to get green. If a threshold is truly wrong for a site, say so in the PR and let the lead decide.
+
+## Design review (after the 8 gates are green)
+Automated gates catch broken things, not ugly or awkward ones (the Kayal demo passed every gate with a heading running into the hero circle).
+1. Run the `web-design-guidelines` skill (Vercel Web Interface Guidelines, ~130 rules) on `src/app/**` and `src/blocks/**`. Fix every real finding.
+2. Look at every screenshot in `qa/report/shots/` at 1440 and 360. Check against `DESIGN.md` and the taste rules: one section per screen, photos lead,
+   no text over busy image areas, equal edges, nothing overlapping, hover states present.
+3. List what you changed in the report.

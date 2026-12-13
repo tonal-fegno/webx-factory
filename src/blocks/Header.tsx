@@ -129,7 +129,7 @@ export function Header() {
             ))}
           </ul>
           <div className="mt-8 grid gap-3 text-muted">
-            <a href={SITE.phoneHref} className="text-lg text-fg">{SITE.phone}</a>
+            {SITE.phone && SITE.phoneHref && <a href={SITE.phoneHref} className="text-lg text-fg">{SITE.phone}</a>}
             <a href={`mailto:${SITE.email}`} className="break-all">{SITE.email}</a>
           </div>
           <Link

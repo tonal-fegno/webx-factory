@@ -78,7 +78,12 @@ export function serve(port = PORT) {
     const stream = fs.createReadStream(f);
     (br ? stream.pipe(zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })) : stream).pipe(res);
   });
-  return new Promise((resolve) => server.listen(port, () => resolve(server)));
+  return new Promise((resolve, reject) => {
+    server.once("error", (e) =>
+      reject(e.code === "EADDRINUSE" ? new Error(`Port ${port} is busy (an old \`npm start\` or gates run?). Stop it, e.g. \`pkill -f qa/server.mjs\`, and run again.`) : e),
+    );
+    server.listen(port, () => resolve(server));
+  });
 }
 
 export function ensureDir(d) { fs.mkdirSync(d, { recursive: true }); return d; }

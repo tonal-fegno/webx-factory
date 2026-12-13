@@ -35,7 +35,7 @@ export function FrameHero({
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-[3svh] bg-bg" />
 
       {meta && (
-        <ul className="animate-rise absolute left-5 top-28 flex flex-wrap gap-x-4 gap-y-1 text-xs font-semibold uppercase tracking-[0.22em] text-fg/85 sm:left-8 md:top-32">
+        <ul className="animate-rise absolute inset-x-0 top-28 mx-auto flex max-w-7xl px-5 sm:px-8 flex-wrap gap-x-4 gap-y-1 text-xs font-semibold uppercase tracking-[0.22em] text-fg/85 md:top-32">
           {meta.map((m) => (
             <li key={m}>{m}</li>
           ))}

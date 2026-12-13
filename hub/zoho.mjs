@@ -1,0 +1,120 @@
+#!/usr/bin/env node
+// Zoho Sprints client for the WebX Hub. Credentials come from .env.local (never committed):
+//
+//   ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN   Self Client at https://api-console.zoho.com, scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
+//   ZOHO_TEAM_ID        workspace id (fegnotechnologies = 749042612)
+//   ZOHO_PROJECT_ID     project the bugs go to
+//   optional: ZOHO_SPRINT_ID (default: the project's backlog), ZOHO_BUG_TYPE_ID, ZOHO_PRIORITY_<LOW|MEDIUM|HIGH>_ID,
+//             ZOHO_ACCOUNTS_URL (default https://accounts.zoho.com), ZOHO_SPRINTS_API (default https://sprintsapi.zoho.com/zsapi),
+//             ZOHO_ITEM_URL (link template, {team} {project} {itemId} {itemNo})
+//
+//   node hub/zoho.mjs check     verify the credentials and print the ids the relay will use
+const env = process.env;
+const REQUIRED = ["ZOHO_CLIENT_ID", "ZOHO_CLIENT_SECRET", "ZOHO_REFRESH_TOKEN", "ZOHO_TEAM_ID", "ZOHO_PROJECT_ID"];
+export const zohoConfigured = () => REQUIRED.every((k) => env[k]);
+
+let token = null;
+let expires = 0;
+async function accessToken() {
+  if (token && Date.now() < expires) return token;
+  const u = new URL("/oauth/v2/token", env.ZOHO_ACCOUNTS_URL ?? "https://accounts.zoho.com");
+  u.search = new URLSearchParams({ refresh_token: env.ZOHO_REFRESH_TOKEN, client_id: env.ZOHO_CLIENT_ID, client_secret: env.ZOHO_CLIENT_SECRET, grant_type: "refresh_token" });
+  const j = await (await fetch(u, { method: "POST" })).json();
+  if (!j.access_token) throw new Error(`Zoho token refresh failed: ${JSON.stringify(j)}`);
+  token = j.access_token;
+  expires = Date.now() + ((j.expires_in ?? 3600) - 120) * 1000;
+  return token;
+}
+
+async function api(path, { method = "GET", query, form, body } = {}) {
+  const u = new URL((env.ZOHO_SPRINTS_API ?? "https://sprintsapi.zoho.com/zsapi") + path);
+  for (const [k, v] of Object.entries(query ?? {})) u.searchParams.set(k, String(v));
+  const r = await fetch(u, {
+    method,
+    headers: { Authorization: `Zoho-oauthtoken ${await accessToken()}`, "X-convert-response": "true" },
+    body: form ? new URLSearchParams(form) : body,
+  });
+  const text = await r.text();
+  let j;
+  try {
+    j = JSON.parse(text);
+  } catch {
+    j = { raw: text };
+  }
+  if (!r.ok || j.status === "failed" || j.status === "error") throw new Error(`Zoho ${method} ${path} → ${r.status} ${text.slice(0, 400)}`);
+  return j.data ?? j;
+}
+
+/** First value in a nested response whose key matches. */
+function find(obj, re) {
+  if (!obj || typeof obj !== "object") return undefined;
+  for (const [k, v] of Object.entries(obj)) if (re.test(k) && (typeof v === "string" || typeof v === "number")) return String(v);
+  for (const v of Object.values(obj)) {
+    const f = find(v, re);
+    if (f !== undefined) return f;
+  }
+  return undefined;
+}
+
+let ids = null;
+export async function resolveIds() {
+  if (ids) return ids;
+  const t = env.ZOHO_TEAM_ID;
+  const p = env.ZOHO_PROJECT_ID;
+  let sprint = env.ZOHO_SPRINT_ID;
+  let projNo = "";
+  if (!sprint) {
+    const d = await api(`/team/${t}/projects/`, { query: { action: "data", index: 1, range: 250 } });
+    const proj = (d.projects ?? []).find((x) => x.projectId === p);
+    if (!proj) throw new Error(`Project ${p} not found in workspace ${t}`);
+    sprint = proj.backlogId;
+    projNo = proj.projNo ?? "";
+  }
+  let bug = env.ZOHO_BUG_TYPE_ID;
+  if (!bug) {
+    const d = await api(`/team/${t}/projects/${p}/itemtype/`, { query: { action: "data", index: 1, range: 50 } });
+    bug = (d.projItemTypes ?? []).find((x) => /^bug$/i.test(x.itemTypeName))?.projItemTypeId;
+    if (!bug) throw new Error("No 'Bug' item type in this project; set ZOHO_BUG_TYPE_ID");
+  }
+  const priority = { Low: env.ZOHO_PRIORITY_LOW_ID, Medium: env.ZOHO_PRIORITY_MEDIUM_ID, High: env.ZOHO_PRIORITY_HIGH_ID };
+  if (!priority.Low || !priority.Medium || !priority.High) {
+    const d = await api(`/team/${t}/projects/${p}/priority/`, { query: { action: "data", index: 1, range: 50 } });
+    for (const x of d.projPriorities ?? []) if (x.priorityName in priority && !priority[x.priorityName]) priority[x.priorityName] = x.projPriorityId;
+  }
+  ids = { team: t, project: p, projNo, sprint, bug, priority };
+  return ids;
+}
+
+/** Create a Bug item in the backlog (or ZOHO_SPRINT_ID). Returns { itemId, itemNo, url }. */
+export async function createBug({ title, description, priority = "Medium" }) {
+  const i = await resolveIds();
+  const form = { name: title.slice(0, 250), projitemtypeid: i.bug, description: description.replace(/\n/g, "<br>") };
+  if (i.priority[priority]) form.projpriorityid = i.priority[priority];
+  const d = await api(`/team/${i.team}/projects/${i.project}/sprints/${i.sprint}/item/`, { method: "POST", form });
+  const itemId = find(d, /^(itemId|addedItemId)$/i) ?? find(d, /itemid/i);
+  const itemNo = find(d, /^itemNo$/i) ?? "";
+  const tpl = env.ZOHO_ITEM_URL ?? "https://sprints.zoho.com/team/{team}";
+  const url = tpl.replace("{team}", env.ZOHO_TEAM_NAME ?? "fegnotechnologies").replace("{project}", i.projNo).replace("{itemId}", itemId ?? "").replace("{itemNo}", itemNo);
+  return { itemId, itemNo, url };
+}
+
+/** Attach the screenshot to the item. Best effort: the relay keeps the local copy either way. */
+export async function attachScreenshot(itemId, file, buf) {
+  const i = await resolveIds();
+  const fd = new FormData();
+  fd.append("uploadfile", new Blob([buf], { type: "image/jpeg" }), file);
+  return api(`/team/${i.team}/projects/${i.project}/sprints/${i.sprint}/item/${itemId}/attachments/`, { method: "POST", body: fd });
+}
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  try {
+    process.loadEnvFile(".env.local");
+  } catch {}
+  if (process.argv[2] === "check") {
+    if (!zohoConfigured()) {
+      console.log(`Missing: ${REQUIRED.filter((k) => !env[k]).join(", ")} (put them in .env.local)`);
+      process.exit(1);
+    }
+    console.log(await resolveIds());
+  } else console.log("usage: node hub/zoho.mjs check");
+}

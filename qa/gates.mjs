@@ -3,7 +3,7 @@
 // writes qa/report/report.md (+ screenshots and Lighthouse HTML) and exits 1 if any gate fails.
 //
 //   npm run gates                         all gates
-//   npm run gates -- --skip lighthouse    skip some (comma list: contrast,seo,headers,modern,responsive,a11y,lighthouse,doctor)
+//   npm run gates -- --skip lighthouse    skip some (comma list: contrast,toolbar,seo,headers,modern,responsive,a11y,lighthouse,doctor)
 //   npm run gates -- --only seo,a11y      run only these
 //   npm run gates -- --no-build           reuse the existing out/
 import fs from "node:fs";
@@ -15,7 +15,7 @@ const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] ?? 
 const skip = opt("--skip") ?? [];
 const only = opt("--only");
 
-const ALL = ["contrast", "seo", "headers", "modern", "responsive", "a11y", "lighthouse", "doctor"];
+const ALL = ["contrast", "toolbar", "seo", "headers", "modern", "responsive", "a11y", "lighthouse", "doctor"];
 const selected = ALL.filter((g) => (!only || only.includes(g)) && !skip.includes(g));
 
 if (!args.includes("--no-build")) {
@@ -60,5 +60,10 @@ const md = [
   ...results.filter((r) => r.details.length).flatMap((r) => [`<details><summary>${r.name}</summary>`, "", "```", ...r.details, "```", "", "</details>", ""]),
 ].join("\n");
 fs.writeFileSync(`${REPORT}/report.md`, md);
+// Read by the preview toolbar's Gates panel (via npm run preview).
+let commit = "";
+try { commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim(); } catch {}
+fs.writeFileSync(`${REPORT}/report.json`, JSON.stringify({ ok, time: new Date().toISOString(), commit,
+  results: results.map(({ name, pass, summary, secs }) => ({ name, pass, summary, secs })) }, null, 2));
 console.log(`\n${ok ? "All gates passed" : "Some gates failed"}. Report: qa/report/report.md`);
 process.exit(ok ? 0 : 1);

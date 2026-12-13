@@ -42,3 +42,4 @@ next-env.d.ts
 qa/shots/
 qa/report/
 .claude/skills/design-taste-frontend/
+qa/feedback/

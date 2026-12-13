@@ -32,9 +32,11 @@ export function Footer({ statement, watermark }: { statement?: string; watermark
         <div className="md:col-span-4">
           <p className="eyebrow mb-4">Get in touch</p>
           <ul className="grid gap-2 text-muted">
-            <li>
-              <a href={SITE.phoneHref} className="text-fg hover:text-accent-ink">{SITE.phone}</a>
-            </li>
+            {SITE.phone && SITE.phoneHref && (
+              <li>
+                <a href={SITE.phoneHref} className="text-fg hover:text-accent-ink">{SITE.phone}</a>
+              </li>
+            )}
             <li>
               <a href={`mailto:${SITE.email}`} className="break-all hover:text-fg">{SITE.email}</a>
             </li>

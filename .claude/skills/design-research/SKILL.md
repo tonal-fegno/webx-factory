@@ -22,7 +22,10 @@ Every good WebX site so far started from research. Do this **before** picking co
    **Take screenshots** (1440 wide, hero + one scroll) into `brief/refs/<slug>.png` with Playwright, or ask the human to drop them there
    (cloud sessions may need the host allowed in the environment's network settings). Claude reads screenshots directly:
    for each section idea you want to borrow, look at the screenshot and rebuild it as a block in our stack (no separate screenshot-to-code tool needed).
-   If no screenshot is possible, read the award page or a write-up and describe the hero in words.
+   If no screenshot is possible, read the award page or a write-up and describe the hero in words. (Cloud sessions: Awwwards pages
+   fetch fine with WebFetch, but headless screenshots of the live sites usually fail with "upstream request failed". Don't spend more than one try.)
+   **Software, app, streaming or SaaS clients**: note how each reference shows the *product* (screens, player, catalogue). If the client has
+   no screenshots yet, add "app screenshots" to the blocking questions and design a place for them; don't fake a UI with invented content.
 2. **For each reference write one row**: name + link, why it's on the list, and **one concrete idea to borrow**
    (a section, a layout move, a motion, a type treatment, a copy pattern). Never copy layouts, assets or copy wholesale.
 3. **Find patterns**: what do 3+ of them do (the category's expectations: e.g. bakeries show bake times, ordering, seasonal pre-orders)?

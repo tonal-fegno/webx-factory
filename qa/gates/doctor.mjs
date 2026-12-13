@@ -10,12 +10,13 @@ export async function run() {
   });
   let d;
   try { d = JSON.parse(r.stdout); } catch { return { pass: false, summary: "could not run react-doctor", details: [(r.stderr || r.stdout).slice(-2000)] }; }
-  const diags = d.diagnostics ?? [];
+  // vendored third-party skills (e.g. taste-skill under .claude/) are not our code
+  const diags = (d.diagnostics ?? []).filter((x) => !x.filePath.startsWith(".claude/"));
   const blocking = diags.filter((x) => x.severity === "error" || x.filePath.startsWith("src/"));
   const fmt = (x) => `${x.severity}: ${x.filePath}${x.line ? `:${x.line}` : ""} ${x.rule}: ${x.title}`;
   return {
-    pass: Boolean(d.ok) && blocking.length === 0,
-    summary: `${d.summary?.errorCount ?? 0} error(s), ${d.summary?.warningCount ?? 0} warning(s)${blocking.length ? `, ${blocking.length} blocking` : ""}`,
+    pass: blocking.length === 0,
+    summary: `${diags.filter((x) => x.severity === "error").length} error(s), ${diags.filter((x) => x.severity !== "error").length} warning(s)${blocking.length ? `, ${blocking.length} blocking` : ""}`,
     details: [...blocking, ...diags.filter((x) => !blocking.includes(x))].map(fmt),
   };
 }

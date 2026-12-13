@@ -60,7 +60,7 @@ Read `DESIGN.md` (repo root) before any UI work. Third-party design skills (run 
 `design-taste-frontend` (taste-skill: photo, copy and section rules; use its rules, not its HTML stack) and
 `web-design-guidelines` (Vercel Web Interface Guidelines review, run in `/quality-gates`).
 
-0. **Photos lead.** A place business (bakery, cafe, clinic, shop) shows 8+ real photographs on the home page. No client photos yet: licensed stand-ins, listed for replacement. Never an illustration where a photo belongs.
+0. **Photos lead.** A place business (bakery, cafe, clinic, shop) shows 8+ real photographs on the home page. No client photos yet: licensed stand-ins, listed for replacement. Never an illustration where a photo belongs. A product (app, streaming, SaaS) leads with its real UI or, for media, its stills; ask for screenshots early.
 
 1. **One signature move per site**, taken from the client's world (Dom's Academy: rising-sun circle + kanji; a bakery: flour-dust texture; a law firm: ruled ledger lines). Put it in the hero and echo it 2–3 times, not everywhere.
 2. **Real photos beat stock.** Cut-outs over an accent shape make ordinary client photos look art-directed (`scripts/` + `Hero variant="spotlight"`).

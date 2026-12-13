@@ -14,7 +14,7 @@ export function orgJsonLd() {
     image: `${SITE.url}/og.jpg`,
     ...(SITE.logo ? { logo: `${SITE.url}${SITE.logo}` } : {}),
     email: SITE.email,
-    telephone: SITE.phone,
+    ...(SITE.phone ? { telephone: SITE.phone } : {}),
     ...(SITE.founded ? { foundingDate: String(SITE.founded) } : {}),
     slogan: SITE.tagline,
     sameAs: SITE.socials.map((s) => s.href),

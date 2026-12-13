@@ -25,3 +25,8 @@ export { InlineImageQuote } from "./InlineImageQuote";
 export { PhotoMosaic } from "./PhotoMosaic";
 export { PlaceBand } from "./PlaceBand";
 export { InfoStrip } from "./InfoStrip";
+export { WaitlistForm } from "./WaitlistForm";
+export { FrameHero } from "./FrameHero";
+export { FrameSteps } from "./FrameSteps";
+export { ScopeBand } from "./ScopeBand";
+export { PriceTickets } from "./PriceTickets";

@@ -3,7 +3,7 @@ import { SITE } from "@/content/site";
 /** Phone, email, address, hours. Missing items (null in site.ts) show a soft fallback instead of a blank. */
 export function ContactDetails() {
   const rows = [
-    { k: "Phone", v: <a href={SITE.phoneHref} className="text-fg hover:text-accent-ink">{SITE.phone}</a> },
+    { k: "Phone", v: SITE.phone && SITE.phoneHref ? <a href={SITE.phoneHref} className="text-fg hover:text-accent-ink">{SITE.phone}</a> : <span className="text-muted">Coming soon</span> },
     { k: "Email", v: <a href={`mailto:${SITE.email}`} className="break-all text-fg hover:text-accent-ink">{SITE.email}</a> },
     {
       k: "Visit",

@@ -30,6 +30,11 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 | `InlineImageQuote` | parts (text or `{image}`) | Manifesto / story | Huge serif sentence with photo pills inside it. |
 | `PhotoMosaic` | 3 items | Product or place photos | One tall lead + two stacked, no captions, hover zoom. |
 | `PlaceBand` | `name`, `line`, image | Once per site | Neighbourhood name huge over a full-bleed photo with a dark scrim. |
+| `FrameHero` | `meta`, `formNote`, `id` | Home hero for film, streaming, media, launches | Full-bleed still in letterbox bars, headline set as a subtitle, WaitlistForm under it. |
+| `WaitlistForm` | `id`, `button`, `note`, `subject` | Waitlist, newsletter, launch alert | One email field. Web3Forms or mailto, works without JS. `id` keeps inputs unique. |
+| `FrameSteps` | items `{image, alt, step, subtitle}` | How it works (product, media) | 2–4 stills, each with a one-line subtitle on the frame. |
+| `ScopeBand` | `subtitle` | Pause between sections | 2.39:1 still with one subtitle; CSS scroll-driven settle where supported. |
+| `PriceTickets` | plans `{name, price, per, note?}`, `stub`, `cta` | Plans and prices | Plans as cinema tickets, stub holds the shared offer (trial). Prices from the client only. |
 
 Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AVIF/WebP `<picture>` from the manifest), `Reveal` (fade-up on scroll), `Section` (`tone="bg" | "surface" | "accent"`, `border`, `tight`), `Eyebrow`, `Logo` (monogram until a logo is set), `JsonLd`, `MotionProvider`, `SmoothScroll`.
 
@@ -45,3 +50,4 @@ Blocks that came out of a client project and proved useful go back into this rep
 ## Themes
 
 `src/themes/ink.css` (dark, condensed, sharp corners; from the Dom's Academy pilot) and `src/themes/paper.css` (light, editorial, rounded). Switch with the one `@import` line in `src/app/globals.css`. A theme defines colours, radii, easing and the display-type shape (`--display-weight`, `--display-stretch`, `--display-case`, `--display-leading`, `--display-tracking`).
+

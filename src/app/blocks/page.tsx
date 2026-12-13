@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  CardGrid, ContactDetails, InfoStrip, InlineImageQuote, MenuBoard, PhotoHero, PhotoMosaic, PlaceBand, CtaBand, Faq, FeatureGrid, Gallery, Hero, Marquee, PageHero, SectionHead, Stats, Steps, Team, Testimonials, TextMedia,
+  CardGrid, ContactDetails, FrameHero, FrameSteps, InfoStrip, PriceTickets, ScopeBand, WaitlistForm, InlineImageQuote, MenuBoard, PhotoHero, PhotoMosaic, PlaceBand, CtaBand, Faq, FeatureGrid, Gallery, Hero, Marquee, PageHero, SectionHead, Stats, Steps, Team, Testimonials, TextMedia,
 } from "@/blocks";
 import { Section } from "@/ui/Section";
 import { FAQ, FEATURES, GALLERY, HERO, PRIMARY_CTA, SERVICES, STATS, STEPS, TEAM } from "@/content/site";
@@ -102,6 +102,18 @@ export default function Blocks() {
       <Section><PhotoMosaic items={[{ image: "hero-photo", alt: "" }, { image: "about", alt: "" }, { image: "hero-photo", alt: "" }]} /></Section>
       <Label name="PlaceBand" />
       <PlaceBand id="pb-demo" name="Neighbourhood" line="The place name set huge over a photograph of the area." image="hero-photo" imageAlt="" />
+
+      {/* Media / streaming / product blocks (from the Thira demo) */}
+      <Label name="FrameHero" />
+      <FrameHero id="fh-demo" meta={["Language", "Language"]} title="The headline, set as a film subtitle." lead="Lead line under the subtitle. The form below is a WaitlistForm." image="hero-photo" imageAlt="" formNote="Launch date or a privacy line." />
+      <Label name="WaitlistForm" />
+      <Section tight><WaitlistForm id="wf-demo" note="One-field email signup. Web3Forms or mailto." /></Section>
+      <Label name="FrameSteps" />
+      <Section><FrameSteps items={[{ image: "gallery-1", alt: "", step: "Step one", subtitle: "One line, set like a subtitle." }, { image: "gallery-2", alt: "", step: "Step two", subtitle: "Keep it to one sentence." }, { image: "gallery-3", alt: "", step: "Step three", subtitle: "Only on a dark part of the still." }]} /></Section>
+      <Label name="ScopeBand" />
+      <ScopeBand image="about" alt="" subtitle="A CinemaScope pause with one subtitle line." />
+      <Label name="PriceTickets" />
+      <Section><PriceTickets plans={[{ name: "Monthly", price: "₹000", per: "a month" }, { name: "Yearly", price: "₹0,000", per: "a year" }, { name: "Student", price: "₹00", per: "a month", note: "Condition from the client" }]} stub="Free trial" cta={PRIMARY_CTA} /></Section>
     </>
   );
 }

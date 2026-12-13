@@ -116,3 +116,22 @@ html:has(.menu-dialog[open]) {
     transition: none;
   }
 }
+
+/* ScopeBand: settle from a slight zoom while entering the viewport (only where scroll-driven animations exist). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .scope-zoom {
+      animation: scope-zoom linear both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 50%;
+    }
+    @keyframes scope-zoom {
+      from {
+        scale: 1.12;
+      }
+      to {
+        scale: 1;
+      }
+    }
+  }
+}

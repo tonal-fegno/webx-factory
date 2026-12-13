@@ -13,6 +13,16 @@ Read `docs/plan.md`, `docs/design.md`, `docs/blocks.md` and `CLAUDE.md`. Open `/
 1. **Images**
    - Copy chosen originals from `brief/` to `assets/images/` with meaningful kebab-case names (`founder-portrait.jpg`, `class-kids.jpg`).
    - For studio shots on a plain background that will be cut-outs, remove the background (rembg if available, or a manual mask with sharp) and save as transparent PNG `*-cut.png`. Check the edge quality at 100%; if it is poor, use a framed photo instead (the pilot's kick photo failed matting and was swapped).
+   - **No client photos yet? Use licensed stand-ins** (start this in the background during design research: Commons is slow):
+     1. Search the Wikimedia Commons API with a curl that sends our own User-Agent (`WebXFactory/0.1 (static site build)`), CC BY / BY-SA / CC0 / PD only,
+        and write the hits to `.taste-skill/found.json` in taste-skill's format (its own `photos.mjs search` gets HTTP 429 from shared cloud IPs).
+     2. Download with `node .claude/skills/design-taste-frontend/scripts/photos.mjs fetch <id> --out /tmp/photos`
+        (env `NODE_USE_ENV_PROXY=1 NODE_EXTRA_CA_CERTS=$HOME/.ccr/ca-bundle.crt` in cloud sessions). One id at a time, `sleep 30`
+        between ids, retry ids that "gave up". Add `--hero` for any full-bleed photo: without it you get 1280 px, too small for a hero.
+     3. Its WebP files can't be read by sharp: `ffmpeg -i photo-<id>.webp -q:v 2 assets/images/<name>.jpg`.
+     4. Look at every photo before using it. Reject: readable brand names, posters or adverts, faces of identifiable people, children,
+        prices or signage that states facts about another business. (Thira: a cinema-hall photo with a film poster was rejected.)
+     5. Copy `by`, `licence`, `page` from `credits.json` into `PHOTO_CREDITS` in `site.ts` (footer credit line), and list each stand-in in `docs/plan.md` for replacement.
    - Delete the sample placeholders you no longer use from `assets/images/` and `public/img/`, then `npm run images`.
    - Logo: SVG to `public/img/logo.svg` if available, else a square PNG, and set `SITE.logo`. Replace `src/app/icon.svg`.
 2. **Content**: make sure `src/content/site.ts` matches the plan. Copy lives there only.
@@ -25,7 +35,7 @@ Read `docs/plan.md`, `docs/design.md`, `docs/blocks.md` and `CLAUDE.md`. Open `/
 5. **New block needed?** Build it in `src/blocks/` with props for content, tokens only, a `variant` prop if there are two layouts, reduced-motion support, and add it to `/blocks` and `docs/blocks.md` so the next project gets it.
 6. **Signature move**: implement it once as a block option or utility, not page by page.
 7. **SEO**: `SITE.url` = real domain (or set `NEXT_PUBLIC_SITE_URL`), `schemaType` correct, `Faq schema` on one page if there is an FAQ. Run `npm run og` (or drop a designed 1200×630 `public/og.jpg`).
-8. **Forms**: `ContactForm` topics from the plan. If the client uses a different form provider, update `ContactForm` and the CSP `connect-src` / `form-action` in `vercel.json`.
+8. **Forms**: `ContactForm` topics from the plan. Launch or waitlist pages use `WaitlistForm` (one email field; give each instance its own `id`). If the client uses a different form provider, update `ContactForm` and the CSP `connect-src` / `form-action` in `vercel.json`.
 9. Run `npm run lint && npm run typecheck`, then `npm run gates:quick`. Fix, then hand over to QA.
 
 ## Rules

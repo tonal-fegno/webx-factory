@@ -22,8 +22,8 @@ export const SITE = {
   schemaType: "MedicalBusiness",
   founded: 2019 as number | null,
   email: "hello@example.com",
-  phone: "+1 555 0100",
-  phoneHref: "tel:+15550100",
+  phone: "+1 555 0100" as string | null, // null hides every phone link
+  phoneHref: "tel:+15550100" as string | null,
   logo: null as string | null, // e.g. "/img/logo.svg"
   // Waiting on client (null = not given yet):
   address: null as null | { street: string; locality: string; region: string; postcode: string; country: string; mapUrl?: string },

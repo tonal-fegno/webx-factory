@@ -162,3 +162,14 @@ html:has(.menu-dialog[open]) {
   mask-image: radial-gradient(420px circle at var(--sx) var(--sy), #000, transparent 70%);
   transition: background-position 0.3s;
 }
+
+/* PricingPlans: monthly/yearly switch with radios + :has(), no JS. */
+.pricing .price-y {
+  display: none;
+}
+.pricing:has(input[value="yearly"]:checked) .price-y {
+  display: inline;
+}
+.pricing:has(input[value="yearly"]:checked) .price-m {
+  display: none;
+}

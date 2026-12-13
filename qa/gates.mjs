@@ -3,7 +3,7 @@
 // writes qa/report/report.md (+ screenshots and Lighthouse HTML) and exits 1 if any gate fails.
 //
 //   npm run gates                         all gates
-//   npm run gates -- --skip lighthouse    skip some (comma list: contrast,seo,headers,responsive,a11y,lighthouse,doctor)
+//   npm run gates -- --skip lighthouse    skip some (comma list: contrast,seo,headers,modern,responsive,a11y,lighthouse,doctor)
 //   npm run gates -- --only seo,a11y      run only these
 //   npm run gates -- --no-build           reuse the existing out/
 import fs from "node:fs";
@@ -15,7 +15,7 @@ const opt = (k) => { const i = args.indexOf(k); return i >= 0 ? (args[i + 1] ?? 
 const skip = opt("--skip") ?? [];
 const only = opt("--only");
 
-const ALL = ["contrast", "seo", "headers", "responsive", "a11y", "lighthouse", "doctor"];
+const ALL = ["contrast", "seo", "headers", "modern", "responsive", "a11y", "lighthouse", "doctor"];
 const selected = ALL.filter((g) => (!only || only.includes(g)) && !skip.includes(g));
 
 if (!args.includes("--no-build")) {

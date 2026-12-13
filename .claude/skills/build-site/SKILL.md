@@ -21,11 +21,12 @@ Read `docs/plan.md`, `docs/design.md`, `docs/blocks.md` and `CLAUDE.md`. Open `/
    - has exactly one `<h1>` (from `Hero` or `PageHero`),
    - wraps sections in `<Section labelledBy=...>` with a matching heading `id`.
    Update `NAV` (the sitemap is built from it) and delete sample pages that are not in the plan.
-4. **New block needed?** Build it in `src/blocks/` with props for content, tokens only, a `variant` prop if there are two layouts, reduced-motion support, and add it to `/blocks` and `docs/blocks.md` so the next project gets it.
-5. **Signature move**: implement it once as a block option or utility, not page by page.
-6. **SEO**: `SITE.url` = real domain (or set `NEXT_PUBLIC_SITE_URL`), `schemaType` correct, `Faq schema` on one page if there is an FAQ. Run `npm run og` (or drop a designed 1200×630 `public/og.jpg`).
-7. **Forms**: `ContactForm` topics from the plan. If the client uses a different form provider, update `ContactForm` and the CSP `connect-src` / `form-action` in `vercel.json`.
-8. Run `npm run lint && npm run typecheck`, then `npm run gates:quick`. Fix, then hand over to QA.
+4. **Interactive or animated UI?** Search Modern Web Guidance first (`npx modern-web-guidance@latest search "<what you are building>"`, then `retrieve <id>`) and follow it: native `<dialog>`/popover, CSS scroll-driven animations, `field-sizing`, `:user-invalid`, view transitions before custom JS. Stay within Baseline Widely available or add a fallback.
+5. **New block needed?** Build it in `src/blocks/` with props for content, tokens only, a `variant` prop if there are two layouts, reduced-motion support, and add it to `/blocks` and `docs/blocks.md` so the next project gets it.
+6. **Signature move**: implement it once as a block option or utility, not page by page.
+7. **SEO**: `SITE.url` = real domain (or set `NEXT_PUBLIC_SITE_URL`), `schemaType` correct, `Faq schema` on one page if there is an FAQ. Run `npm run og` (or drop a designed 1200×630 `public/og.jpg`).
+8. **Forms**: `ContactForm` topics from the plan. If the client uses a different form provider, update `ContactForm` and the CSP `connect-src` / `form-action` in `vercel.json`.
+9. Run `npm run lint && npm run typecheck`, then `npm run gates:quick`. Fix, then hand over to QA.
 
 ## Rules
 - Do not edit `src/content/images.ts` by hand.

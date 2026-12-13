@@ -1,6 +1,6 @@
 ---
 name: quality-gates
-description: Run the WebX quality gates (theme contrast, SEO, security headers, responsive 360-1440, axe accessibility, Lighthouse, React Doctor), read the report, and drive fixes until everything passes. Use before every PR and before launch.
+description: Run the WebX quality gates (theme contrast, SEO, security headers, modern-web legacy scan, responsive 360-1440, axe accessibility, Lighthouse, React Doctor), read the report, and drive fixes until everything passes. Use before every PR and before launch.
 ---
 
 # Quality gates
@@ -17,6 +17,7 @@ The runner builds, serves `out/` with the exact headers from `vercel.json` (brot
 | Theme contrast | every token pair ≥ 4.5:1 (captions 3:1) | adjust `accent` / `accent-ink` / `muted` in the theme |
 | SEO | title, description, canonical, OG, one h1, lang, valid JSON-LD, alts, robots + sitemap cover all pages, og.jpg exists | `pageMeta()` on the page, add page to `NAV`/`EXTRA` in sitemap, `npm run og` |
 | Security headers | CSP (no unsafe-eval, no `*`), HSTS ≥ 1y, XCTO, XFO, Referrer, Permissions, COOP all set and served | edit `vercel.json`; add only the domains you actually use |
+| Modern web (legacy scan) | Chrome's `modern-web-guidance legacy-scan src` finds 0 legacy patterns | `npx modern-web-guidance@latest retrieve <guide-id>` and apply the native replacement |
 | Responsive | 360/768/1024/1440: no horizontal overflow, no console errors or failed requests, tap targets ≥ 24px | `overflow-x-clip` on decorative wrappers, `min-w-0` in grids, fix 404 assets |
 | Accessibility | axe WCAG 2.2 AA + best practice: 0 violations at 360 and 1440 | label inputs, heading order, contrast, decorative text via `data-w` |
 | Lighthouse | mobile P ≥ 90, A ≥ 95, BP ≥ 95, SEO ≥ 95 on every page | LCP: hero text not behind JS, `priority` hero image, smaller images; CLS: width/height on images |

@@ -13,7 +13,7 @@
     "cutout": "node scripts/cutout.mjs",
     "contrast": "node qa/contrast.mjs",
     "gates": "node qa/gates.mjs",
-    "gates:quick": "node qa/gates.mjs --skip lighthouse,doctor"
+    "gates:quick": "node qa/gates.mjs --skip lighthouse,doctor,modern"
   },
   "dependencies": {
     "lenis": "^1.3.30",

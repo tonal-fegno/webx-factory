@@ -23,6 +23,20 @@ Every new client site is created from this template, so these rules apply to eve
 - Tailwind CSS v4 (`@theme` tokens), Motion (`motion/react` via `LazyMotion` + `m.*`), Lenis smooth scroll.
 - TypeScript strict. ESLint (next core-web-vitals). React Doctor.
 - Forms: Web3Forms with a `mailto:` fallback (`ContactForm`). Never ship a form that silently does nothing.
+- **Browser support target: Baseline Widely available.** Use a newer web feature only if it is Baseline Widely available, or behind a progressive-enhancement fallback.
+
+## Modern Web Guidance (Chrome team)
+
+The `modern-web-guidance` plugin is enabled for this repo in `.claude/settings.json` (Claude Code asks to install it on first open).
+Before building any interactive or animated UI (menus, dialogs, drawers, carousels, scroll effects, forms, view transitions),
+look it up first and prefer the native HTML/CSS approach it recommends over custom JavaScript:
+
+```bash
+npx modern-web-guidance@latest search "navigation drawer"
+npx modern-web-guidance@latest retrieve navigation-drawer
+```
+
+The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any legacy pattern.
 
 ## Where things live
 
@@ -64,7 +78,7 @@ npm run images         # assets/images -> public/img + manifest
 npm run og             # public/og.jpg from site name, tagline, theme
 npm run contrast       # check active theme tokens against WCAG AA
 npm run gates          # build + all quality gates (report in qa/report/)
-npm run gates:quick    # without Lighthouse and React Doctor
+npm run gates:quick    # without Lighthouse, React Doctor and the legacy scan
 npm start              # serve out/ with production headers on :4173
 ```
 

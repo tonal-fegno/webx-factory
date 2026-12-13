@@ -14,10 +14,11 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 | Themes | `src/themes/` | Design tokens. One import line restyles every block. `ink` (dark) and `paper` (light) presets. |
 | Content | `src/content/site.ts` | All copy and facts in one file. Missing facts stay `null`; blocks show soft fallbacks. |
 | Image tools | `scripts/` | `images` (AVIF/WebP at 3 sizes + manifest), `cutout` (remove plain backgrounds for hero cut-outs), `og` (share image). |
-| Quality gates | `qa/` | Contrast, SEO, security headers, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
+| Quality gates | `qa/` | Contrast, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
 | CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
 | Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
 | Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |
+| Modern Web Guidance | `.claude/settings.json` | Chrome team's plugin, enabled for every repo from this template: Claude looks up current native HTML/CSS patterns before writing UI. |
 | Team rules | `CLAUDE.md` | Stack, folder rules, design principles, hard rules. Claude reads it on every task. |
 
 ## Starting the next client project
@@ -29,7 +30,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
    1. `/brief-to-plan` → `docs/plan.md`: sitemap, facts, copy, **questions for the client**. You review, send the questions.
    2. `/design-direction` → 2–3 directions; you pick one → theme tokens, fonts, signature motif.
    3. `/build-site` → pages from the Block Library, real images, SEO, form.
-   4. `/quality-gates` → all 7 gates green, screenshots reviewed.
+   4. `/quality-gates` → all 8 gates green, screenshots reviewed.
    5. PR → **Vercel preview** for the client.
 4. **Client feedback** comes back as issues / PR comments; Claude fixes in the same PR, gates re-run in CI.
 5. **Launch** with `/launch-checklist`: domain, env vars, form test, Search Console, handover.
@@ -52,7 +53,7 @@ npm run cutout -- brief/photo.jpg hero    # transparent PNG for the spotlight he
 npm run og               # public/og.jpg
 npm run contrast         # theme tokens vs WCAG AA
 npm run gates            # build + all gates -> qa/report/report.md
-npm run gates:quick      # skip Lighthouse + React Doctor
+npm run gates:quick      # skip Lighthouse, React Doctor, legacy scan
 npm start                # serve out/ with production headers on :4173
 ```
 

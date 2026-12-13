@@ -12,6 +12,7 @@ const label = "mb-2 block text-xs font-semibold uppercase tracking-[0.2em] text-
 /**
  * Enquiry form for static sites. Posts to Web3Forms when NEXT_PUBLIC_WEB3FORMS_KEY is set,
  * otherwise opens the visitor's email app with the enquiry filled in (never a dead form).
+ * Without JavaScript the form still posts (Web3Forms) or opens the email app (mailto).
  * Has a honeypot and a double-submit guard. If you switch provider, update the CSP in vercel.json.
  */
 export function ContactForm({
@@ -33,6 +34,8 @@ export function ContactForm({
     if (inFlight.current) return;
     const form = e.currentTarget;
     const data = Object.fromEntries(new FormData(form).entries()) as Record<string, string>;
+    delete data.access_key; // sent explicitly below
+    delete data.subject;
     if (data.botcheck) return;
 
     const summary = [`Name: ${data.name}`, `Email: ${data.email}`, `Phone: ${data.phone}`, `${topicLabel} ${data.topic}`, "", data.message].join("\n");
@@ -77,7 +80,21 @@ export function ContactForm({
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-5 sm:grid-cols-2">
+    // method/action make the form work even if JavaScript fails to load (Modern Web Guidance: forms).
+    // With JS, onSubmit takes over and posts via fetch instead.
+    <form
+      onSubmit={onSubmit}
+      method="post"
+      action={SITE.formKey ? "https://api.web3forms.com/submit" : `mailto:${SITE.email}`}
+      encType={SITE.formKey ? undefined : "text/plain"}
+      className="grid gap-5 sm:grid-cols-2"
+    >
+      {SITE.formKey && (
+        <>
+          <input type="hidden" name="access_key" value={SITE.formKey} />
+          <input type="hidden" name="subject" value={subject} />
+        </>
+      )}
       <input type="checkbox" name="botcheck" className="hidden" tabIndex={-1} autoComplete="off" aria-hidden />
       <div className="sm:col-span-2">
         <label htmlFor="name" className={label}>Full name</label>
@@ -85,7 +102,7 @@ export function ContactForm({
       </div>
       <div>
         <label htmlFor="email" className={label}>Email</label>
-        <input id="email" name="email" type="email" required autoComplete="email" className={field} />
+        <input id="email" name="email" type="email" required autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} className={field} />
       </div>
       <div>
         <label htmlFor="phone" className={label}>Phone</label>

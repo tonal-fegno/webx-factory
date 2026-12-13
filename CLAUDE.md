@@ -67,6 +67,8 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 - **Never invent facts**: prices, addresses, timetables, testimonials, awards, staff, stats. Missing = `null` + a question in `docs/plan.md`. Blocks already render a soft fallback.
 - Accessibility: one `<h1>` per page, every section `aria-labelledby`, alt text on every meaningful image (`alt=""` for decorative), visible focus, 24px tap targets, colour pairs pass `npm run contrast`.
 - Performance: above-the-fold text must not wait for JS (use `animate-rise`, not `<Reveal>`, in heroes). Hero image gets `priority`. Images go through `npm run images` (AVIF + WebP, 480/960/1600).
+- Overlays (mobile menu, modals) are native `<dialog>` opened with `showModal()`, never a hand-rolled div: the page behind must be inert and Esc must close it.
+- Every form has `method` + `action` so it still works if JavaScript fails; JS only enhances it.
 - Watermarks/decorative words use `data-w` + `before:content-[attr(data-w)]` so they are not read as text by screen readers or axe.
 - Before saying "done": `npm run gates` must pass. Paste the summary table into the PR.
 

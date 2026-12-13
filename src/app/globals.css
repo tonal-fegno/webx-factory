@@ -135,3 +135,30 @@ html:has(.menu-dialog[open]) {
     }
   }
 }
+
+/* GiantTypePass: photograph inside the letters only where background-clip: text works (else plain ink). */
+.giant-type {
+  color: var(--color-fg);
+}
+@supports (background-clip: text) or (-webkit-background-clip: text) {
+  .giant-type {
+    background-image: var(--giant-img);
+    background-size: cover;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+/* SpotlightPanel: light + dot grid around the pointer (rests at 72% 28%). */
+.spotlight {
+  --sx: 72%;
+  --sy: 28%;
+}
+.spotlight__light {
+  background:
+    radial-gradient(600px circle at var(--sx) var(--sy), color-mix(in srgb, var(--color-accent) 18%, transparent), transparent 60%),
+    radial-gradient(circle, color-mix(in srgb, var(--color-fg) 22%, transparent) 1px, transparent 1.5px) 0 0 / 22px 22px;
+  mask-image: radial-gradient(420px circle at var(--sx) var(--sy), #000, transparent 70%);
+  transition: background-position 0.3s;
+}

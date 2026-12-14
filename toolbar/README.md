@@ -20,7 +20,7 @@ import { WebxToolbar } from "@webx/toolbar";
 | Security | Response headers (CSP, HSTS, nosniff, framing, Referrer/Permissions-Policy, COOP), HTTPS + mixed content, exposed keys in shipped JS, JS-readable cookies, CSP violations. | Report bug |
 | Gates | Last `npm run gates` run (Lighthouse and the other gates). PageSpeed Insights button on public https previews. | |
 
-`Alt+Shift+W` hides/shows the bar. Esc cancels element picking.
+The bar is a small pill (W + Feedback) in a corner. **W** opens the tools panel (Console, Speed, Images, SEO, A11y, Security, Gates) and shows one health dot (green / amber / red) for the page. Drag the W to move the bar to any corner (remembered per browser). `Alt+Shift+W` hides/shows it. Esc cancels element picking.
 
 ## When it is on
 
@@ -45,7 +45,7 @@ if any trace of it reaches `out/`.
 | Client | Preview link with `?webx=<key>` | Comment only: name, note, point at the element, screenshot goes along. |
 | Anyone else | Plain preview URL | Nothing (or a small "Team login" button when login is set up). |
 
-On your own machine, "Client view" in the bar shows the client experience; "Team view" switches back.
+On your own machine, "Client view" (footer of the tools panel) shows the client experience; "Team view" switches back.
 
 ## Fix with AI
 

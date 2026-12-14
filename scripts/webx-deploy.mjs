@@ -11,6 +11,7 @@
 //   WEBX_HUB_GITHUB_CLIENT_ID / _SECRET  GitHub OAuth app for team login (callback https://<domain>/__webx/auth/callback)
 //   GITHUB_TOKEN                         fine-grained token for Fix with AI
 //   ZOHO_*                               Zoho Sprints
+// In GitHub Actions (.github/workflows/hub-deploy.yml) the same values come from Actions secrets instead.
 // The VM needs ports 80 and 443 open in its cloud firewall (Oracle: subnet security list). setup.sh does the rest.
 import fs from "node:fs";
 import os from "node:os";
@@ -32,7 +33,7 @@ if (!ip || !key) {
   process.exit(1);
 }
 const domain = opt("--domain") ?? saved.domain ?? `${ip.replace(/\./g, "-")}.sslip.io`;
-fs.writeFileSync(CONF, JSON.stringify({ ip, key, user, domain }, null, 2) + "\n");
+if (!process.env.CI) fs.writeFileSync(CONF, JSON.stringify({ ip, key, user, domain }, null, 2) + "\n");
 
 // Secrets: .env.local on this machine. Create the hub secret once and keep it there.
 const ENV = ".env.local";
@@ -40,6 +41,11 @@ try {
   process.loadEnvFile(ENV);
 } catch {}
 const env = process.env;
+if (!env.WEBX_HUB_SECRET && env.CI) {
+  // A new secret on every CI run would break every client link already sent.
+  console.error("WEBX_HUB_SECRET is missing. Copy it from .env.local into the repo's Actions secrets.");
+  process.exit(1);
+}
 if (!env.WEBX_HUB_SECRET) {
   env.WEBX_HUB_SECRET = crypto.randomBytes(32).toString("base64url");
   fs.appendFileSync(ENV, `\n# WebX Hub (created by npm run hub:deploy; changing it invalidates client links)\nWEBX_HUB_SECRET=${env.WEBX_HUB_SECRET}\n`);

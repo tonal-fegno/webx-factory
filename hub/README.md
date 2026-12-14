@@ -39,6 +39,11 @@ What it does:
    `WEBX_HUB_GITHUB_CLIENT_ID` / `_SECRET` (step 1), `GITHUB_TOKEN` (step 2), `ZOHO_*`. `WEBX_HUB_SECRET` is created on the first run.
    The cloud firewall must allow TCP 80 and 443 (Oracle: the subnet's security list).
 
+5. **Deploy on every merge (optional):** `.github/workflows/hub-deploy.yml` runs the same deploy from GitHub Actions
+   after the quality gates pass on `main`. Add the repo variable `WEBX_HUB_HOST` (VM IP) and the secrets listed at the
+   top of that file (SSH key, `WEBX_HUB_SECRET` copied from `.env.local`, OAuth app, `WEBX_HUB_GITHUB_TOKEN`, `ZOHO_*`).
+   Without `WEBX_HUB_HOST` it skips. Actions → "Deploy preview + hub" → Run workflow deploys by hand.
+
 5. **Client link**: printed at the end of the deploy (`https://<domain>/?webx=<key>`), or "Client link" in the toolbar.
 
 Hosting the site somewhere else (Vercel, S3) and only the hub on the VM also works: build with

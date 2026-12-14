@@ -1,0 +1,77 @@
+name: Deploy preview + hub
+
+# After the quality gates pass on main, put the preview (site + toolbar) and the WebX Hub on the VM.
+# Same as `npm run hub:deploy` on a laptop. One-time setup (Settings → Secrets and variables → Actions):
+#   Variable WEBX_HUB_HOST         the VM's public IP (optional: WEBX_HUB_DOMAIN, WEBX_HUB_USER)
+#   Secret   WEBX_HUB_SSH_KEY      the VM's SSH private key (whole file)
+#   Secret   WEBX_HUB_SECRET       copy from .env.local (keeps client links working)
+#   Secrets  WEBX_HUB_GITHUB_CLIENT_ID, WEBX_HUB_GITHUB_CLIENT_SECRET   OAuth app (team login)
+#   Secret   WEBX_HUB_GITHUB_TOKEN  the fine-grained token you have as GITHUB_TOKEN in .env.local (Fix with AI)
+#   Secrets  ZOHO_CLIENT_ID, ZOHO_CLIENT_SECRET, ZOHO_REFRESH_TOKEN, ZOHO_TEAM_ID, ZOHO_PROJECT_ID, ZOHO_TEAM_NAME
+#            (plus ZOHO_ACCOUNTS_URL / ZOHO_SPRINTS_API if your Zoho account is not on zoho.com)
+# Without WEBX_HUB_HOST the workflow skips, so client repos made from this template stay quiet until set up.
+
+on:
+  workflow_run:
+    workflows: [Quality gates]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: hub-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    if: vars.WEBX_HUB_HOST != '' && (github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: SSH key
+        env:
+          KEY: ${{ secrets.WEBX_HUB_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" | tr -d '\r' > ~/.ssh/webx-hub
+          chmod 600 ~/.ssh/webx-hub
+
+      - name: Deploy
+        env:
+          WEBX_SITE: ${{ github.repository }}
+          WEBX_HUB_SECRET: ${{ secrets.WEBX_HUB_SECRET }}
+          WEBX_HUB_GITHUB_CLIENT_ID: ${{ secrets.WEBX_HUB_GITHUB_CLIENT_ID }}
+          WEBX_HUB_GITHUB_CLIENT_SECRET: ${{ secrets.WEBX_HUB_GITHUB_CLIENT_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.WEBX_HUB_GITHUB_TOKEN }}
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          ZOHO_TEAM_ID: ${{ secrets.ZOHO_TEAM_ID }}
+          ZOHO_PROJECT_ID: ${{ secrets.ZOHO_PROJECT_ID }}
+          ZOHO_TEAM_NAME: ${{ secrets.ZOHO_TEAM_NAME }}
+          ZOHO_ACCOUNTS_URL: ${{ secrets.ZOHO_ACCOUNTS_URL }}
+          ZOHO_SPRINTS_API: ${{ secrets.ZOHO_SPRINTS_API }}
+          HOST: ${{ vars.WEBX_HUB_HOST }}
+          DOMAIN: ${{ vars.WEBX_HUB_DOMAIN }}
+          VM_USER: ${{ vars.WEBX_HUB_USER || 'ubuntu' }}
+        run: |
+          # unset secrets arrive as empty strings; the deploy script leaves those out of hub.env
+          npm run hub:deploy -- "$HOST" --key ~/.ssh/webx-hub --user "$VM_USER" ${DOMAIN:+--domain "$DOMAIN"}
+
+      - name: Remove SSH key
+        if: always()
+        run: rm -f ~/.ssh/webx-hub

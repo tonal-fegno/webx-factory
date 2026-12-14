@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type PointerEvent as RPointerEvent, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { usePathname } from "next/navigation";
 import { CSS } from "./styles";
@@ -67,6 +67,8 @@ function App({ session }: { session: Session }) {
   }, [loginError]);
   const [tab, setTab] = useState<Tab | null>(null);
   const [hidden, setHidden] = useState(false);
+  const [lastTool, setLastTool] = useState<Tab>("console");
+  const { corner, drag, moved, dragHandlers } = useCorner();
   const [draft, setDraft] = useState<Draft | null>(null);
   const [picking, setPicking] = useState(false);
   const [hl, setHl] = useState<{ rect: Target["rect"]; label?: string } | null>(null);
@@ -152,11 +154,29 @@ function App({ session }: { session: Session }) {
 
   const errors = logs.filter((l) => l.kind !== "warn").length;
   const lcp = vitals.LCP;
+  const lcpRate = lcp ? (lcp.rating === "good" ? "good" : lcp.rating === "poor" ? "bad" : "mid") : null;
+  const a11yCount = axe.result?.violations.length ?? null;
+  // One health dot on the W instead of eight badges on the bar.
+  const health: "good" | "mid" | "bad" | null = !team
+    ? null
+    : errors || a11yCount || seo.failing || sec.failing || lcpRate === "bad"
+      ? "bad"
+      : imgs.issues || lcpRate === "mid"
+        ? "mid"
+        : lcp || axe.result || seo.checks
+          ? "good"
+          : null;
+  const isTool = tab !== null && tab !== "feedback";
   const toggle = (t: Tab) => setTab((cur) => (cur === t ? null : t));
-  const tabBtn = (t: Tab, icon: ReactNode, label: string, badge?: ReactNode) => (
-    <button type="button" role="tab" className="tab" aria-selected={tab === t} aria-controls="wx-panel" onClick={() => toggle(t)} title={TITLES[t]}>
+  const openTools = () => setTab((cur) => (cur && cur !== "feedback" ? null : lastTool));
+  const pickTool = (t: Tab) => {
+    setLastTool(t);
+    setTab(t);
+  };
+  const toolBtn = (t: Tab, icon: ReactNode, label: string, badge?: ReactNode) => (
+    <button type="button" role="tab" className="tab" aria-selected={tab === t} aria-controls="wx-panel" onClick={() => pickTool(t)} title={TITLES[t]}>
       {icon}
-      <span className="lbl">{label}</span>
+      <span>{label}</span>
       {badge}
     </button>
   );
@@ -171,13 +191,30 @@ function App({ session }: { session: Session }) {
       {picking && <div className="pickhint" role="status">Click the element with the problem · Esc to cancel</div>}
 
       {tab && (
-        <section className="panel" id="wx-panel" role="tabpanel" aria-label={TITLES[tab]}>
-          <div className="ph">
-            <h2>{client && tab === "feedback" ? "Leave a comment" : TITLES[tab]}</h2>
-            <button type="button" className="tab" aria-label="Close panel" onClick={() => setTab(null)}>
-              {Icon.close}
-            </button>
-          </div>
+        <section className={`panel p-${corner}`} id="wx-panel" role={isTool ? "tabpanel" : "dialog"} aria-label={TITLES[tab]}>
+          {isTool ? (
+            <div className="ph tools">
+              <div role="tablist" aria-label="Toolbar panels" className="strip">
+                {toolBtn("console", Icon.console, "Console", errors > 0 && <span className="badge bad">{errors}</span>)}
+                {toolBtn("speed", Icon.speed, "Speed", lcp && <span className={`badge ${lcpRate}`} title={`LCP ≤ ${THRESHOLDS.LCP[0]} ms is good`}>{fmtVital("LCP", lcp.value)}</span>)}
+                {toolBtn("images", Icon.images, "Images", imgs.images && <span className={`badge ${imgs.issues ? "mid" : "good"}`}>{imgs.issues}</span>)}
+                {toolBtn("seo", Icon.seo, "SEO", seo.checks && <span className={`badge ${seo.failing ? "bad" : "good"}`}>{seo.failing}</span>)}
+                {toolBtn("a11y", Icon.a11y, "A11y", a11yCount !== null && <span className={`badge ${a11yCount ? "bad" : "good"}`}>{a11yCount}</span>)}
+                {toolBtn("security", Icon.security, "Security", sec.checks && <span className={`badge ${sec.failing ? "bad" : "good"}`}>{sec.failing}</span>)}
+                {toolBtn("gates", Icon.gates, "Gates")}
+              </div>
+              <button type="button" className="tab icon" aria-label="Close panel" onClick={() => setTab(null)}>
+                {Icon.close}
+              </button>
+            </div>
+          ) : (
+            <div className="ph">
+              <h2>{client ? "Leave a comment" : TITLES[tab]}</h2>
+              <button type="button" className="tab icon" aria-label="Close panel" onClick={() => setTab(null)}>
+                {Icon.close}
+              </button>
+            </div>
+          )}
           <div className="pb">
             {tab === "feedback" && (
               <FeedbackPanel
@@ -199,46 +236,48 @@ function App({ session }: { session: Session }) {
             {tab === "security" && <SecurityPanel state={sec} report={report} />}
             {tab === "gates" && <GatesPanel />}
           </div>
+          {isTool && (
+            <div className="pf">
+              <Who session={session} onError={setLoginError} />
+              <span className="grow" />
+              <button type="button" className="tab" onClick={() => setHidden(true)} title="Bring it back with Alt+Shift+W">
+                Hide <kbd>Alt+Shift+W</kbd>
+              </button>
+            </div>
+          )}
         </section>
       )}
 
-      <nav className="bar" aria-label="WebX preview toolbar">
-        <button type="button" className="logo" title="WebX preview toolbar · Alt+Shift+W hides it" aria-label="Hide WebX toolbar (Alt+Shift+W)" onClick={() => setHidden(true)}>
-          W
+      <nav className={`bar c-${corner}${drag ? " dragging" : ""}`} aria-label="WebX preview toolbar" style={drag ? { left: drag.x, top: drag.y, right: "auto", bottom: "auto" } : undefined}>
+        <button
+          type="button"
+          className="logo"
+          title={team ? "Tools · drag to move" : "WebX · drag to move · Alt+Shift+W hides it"}
+          aria-label={team ? "Open preview tools" : "Hide WebX toolbar (Alt+Shift+W)"}
+          aria-expanded={team ? isTool : undefined}
+          {...dragHandlers}
+          onClick={() => {
+            if (moved.current) return;
+            if (team) openTools();
+            else setHidden(true);
+          }}
+        >
+          W{health && <span className={`dot ${health}`} aria-label={`Page health: ${health === "good" ? "all good" : health === "mid" ? "warnings" : "problems found"}`} />}
         </button>
         {session.view === "visitor" ? (
           <button type="button" className="tab" onClick={() => login().then(setLoginError)}>
             Team login
           </button>
         ) : (
-          <div role="tablist" aria-label="Toolbar panels" className="row" style={{ gap: 2, flexWrap: "nowrap" }}>
-            {client ? (
-              tabBtn("feedback", Icon.feedback, "Comment")
-            ) : (
-              <>
-                {tabBtn("feedback", Icon.feedback, "Feedback")}
-                <span className="sep" />
-                {tabBtn("console", Icon.console, "Console", errors > 0 && <span className="badge bad">{errors}</span>)}
-                {tabBtn(
-                  "speed",
-                  Icon.speed,
-                  "Speed",
-                  lcp && <span className={`badge ${lcp.rating === "good" ? "good" : lcp.rating === "poor" ? "bad" : "mid"}`} title={`LCP ≤ ${THRESHOLDS.LCP[0]} ms is good`}>{fmtVital("LCP", lcp.value)}</span>,
-                )}
-                {tabBtn("images", Icon.images, "Images", imgs.images && <span className={`badge ${imgs.issues ? "mid" : "good"}`}>{imgs.issues}</span>)}
-                {tabBtn("seo", Icon.seo, "SEO", seo.checks && <span className={`badge ${seo.failing ? "bad" : "good"}`}>{seo.failing}</span>)}
-                {tabBtn("a11y", Icon.a11y, "A11y", axe.result && <span className={`badge ${axe.result.violations.length ? "bad" : "good"}`}>{axe.result.violations.length}</span>)}
-                {tabBtn("security", Icon.security, "Security", sec.checks && <span className={`badge ${sec.failing ? "bad" : "good"}`}>{sec.failing}</span>)}
-                {tabBtn("gates", Icon.gates, "Gates")}
-              </>
-            )}
-          </div>
+          <button type="button" className="tab cta" aria-expanded={tab === "feedback"} aria-controls="wx-panel" onClick={() => toggle("feedback")}>
+            {Icon.feedback}
+            <span>{client ? "Comment" : "Feedback"}</span>
+          </button>
         )}
-        <span className="sep" />
-        <Who session={session} onError={setLoginError} />
+        {client && <Who session={session} onError={setLoginError} />}
       </nav>
       {loginError && (
-        <p className="pickhint" role="status" style={{ top: "auto", bottom: 64 }}>
+        <p className={`toast p-${corner}`} role="status">
           {loginError}
         </p>
       )}
@@ -296,4 +335,50 @@ function Who({ session, onError }: { session: Session; onError: (e: string | nul
       </button>
     ) : null;
   return null;
+}
+
+type Corner = "br" | "bl" | "tr" | "tl";
+const CORNER_KEY = "webx-corner";
+
+/** Drag the W to any corner; the choice is remembered per browser. A drag is not a click. */
+function useCorner() {
+  const [corner, setCorner] = useState<Corner>(() => {
+    const c = typeof localStorage === "undefined" ? null : localStorage.getItem(CORNER_KEY);
+    return c === "bl" || c === "tr" || c === "tl" ? c : "br";
+  });
+  const [drag, setDrag] = useState<{ x: number; y: number } | null>(null);
+  const start = useRef<{ x: number; y: number; dx: number; dy: number } | null>(null);
+  const moved = useRef(false);
+  const dragHandlers = {
+    onPointerDown(e: RPointerEvent<HTMLButtonElement>) {
+      if (e.button !== 0) return;
+      const bar = e.currentTarget.parentElement!.getBoundingClientRect();
+      start.current = { x: e.clientX, y: e.clientY, dx: e.clientX - bar.left, dy: e.clientY - bar.top };
+      moved.current = false;
+      e.currentTarget.setPointerCapture(e.pointerId);
+    },
+    onPointerMove(e: RPointerEvent<HTMLButtonElement>) {
+      const s = start.current;
+      if (!s) return;
+      if (!moved.current && Math.hypot(e.clientX - s.x, e.clientY - s.y) < 6) return;
+      moved.current = true;
+      setDrag({ x: e.clientX - s.dx, y: e.clientY - s.dy });
+    },
+    onPointerUp(e: RPointerEvent<HTMLButtonElement>) {
+      start.current = null;
+      if (!moved.current) return;
+      const c = `${e.clientY < innerHeight / 2 ? "t" : "b"}${e.clientX < innerWidth / 2 ? "l" : "r"}` as Corner;
+      setCorner(c);
+      localStorage.setItem(CORNER_KEY, c);
+      setDrag(null);
+      // the click that follows this pointerup must not toggle the panel
+      setTimeout(() => (moved.current = false), 0);
+    },
+    onPointerCancel() {
+      start.current = null;
+      moved.current = false;
+      setDrag(null);
+    },
+  };
+  return { corner, drag, moved, dragHandlers };
 }

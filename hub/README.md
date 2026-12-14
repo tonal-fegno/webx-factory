@@ -25,28 +25,25 @@ What it does:
 3. **In each client repo** (from the webx-factory template, so the workflow is already there):
    - Secret `ANTHROPIC_API_KEY`, or `CLAUDE_CODE_OAUTH_TOKEN` from `claude setup-token` (uses a Claude subscription).
    - Settings → Actions → General → Workflow permissions → tick "Allow GitHub Actions to create and approve pull requests".
-4. **Run the hub** (Oracle VM with Docker):
+4. **Put it on a VM** (Oracle Cloud free tier, AWS, anything with Ubuntu + SSH): one command from your machine.
 
    ```bash
-   docker build -t webx-hub hub/
-   docker run -d --name webx-hub --restart unless-stopped -p 8787:8787 -v webx-data:/data --env-file hub.env webx-hub
+   npm run hub:deploy -- <vm-ip> --key ~/.ssh/webx-hub.key      # first time; later just: npm run hub:deploy
    ```
 
-   `hub.env`:
+   It builds the preview (site + toolbar), uploads it with the hub, installs Docker on the VM, opens ports 80/443
+   (Oracle images block them in iptables) and starts **Caddy** (automatic HTTPS) + the hub with `hub/deploy/docker-compose.yml`.
+   Site and hub share one origin: `https://<ip>.sslip.io/` and `/__webx/*` (or `--domain hub.example.com` with a DNS A record),
+   so the site's CSP needs no change and the GitHub login popup works under `Cross-Origin-Opener-Policy`.
+   Secrets come from `.env.local` and go straight to `~/webx/hub.env` (chmod 600) on the VM:
+   `WEBX_HUB_GITHUB_CLIENT_ID` / `_SECRET` (step 1), `GITHUB_TOKEN` (step 2), `ZOHO_*`. `WEBX_HUB_SECRET` is created on the first run.
+   The cloud firewall must allow TCP 80 and 443 (Oracle: the subnet's security list).
 
-   ```bash
-   WEBX_HUB_SECRET=<openssl rand -base64 32>
-   WEBX_HUB_URL=https://hub.example.com          # put Caddy/nginx with HTTPS in front of :8787
-   WEBX_SITES={"fegno/client-site":{"origins":["https://client-site-preview.example.com"]}}
-   GITHUB_CLIENT_ID=...
-   GITHUB_CLIENT_SECRET=...
-   GITHUB_TOKEN=...
-   # optional Zoho Sprints: see hub/zoho.mjs
-   ```
+5. **Client link**: printed at the end of the deploy (`https://<domain>/?webx=<key>`), or "Client link" in the toolbar.
 
-5. **Build the preview against the hub**: `WEBX_TOOLBAR=1 WEBX_HUB_URL=https://hub.example.com npm run build`, deploy `out/`
-   wherever previews live (AWS, Vercel, Oracle), and add the hub origin to that preview's CSP `connect-src`.
-   Client link: `node hub/server.mjs key fegno/client-site` → `https://<preview>/?webx=<key>` (or "Client link" in the toolbar).
+Hosting the site somewhere else (Vercel, S3) and only the hub on the VM also works: build with
+`WEBX_TOOLBAR=1 WEBX_HUB_URL=https://hub.example.com`, run the hub container with `WEBX_SITES` listing the preview origin,
+and add the hub origin to that preview's CSP `connect-src`.
 
 ## Fixing locally instead
 

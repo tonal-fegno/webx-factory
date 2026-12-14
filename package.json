@@ -16,7 +16,8 @@
     "gates": "node qa/gates.mjs",
     "gates:quick": "node qa/gates.mjs --skip lighthouse,doctor,modern",
     "skills": "npx -y skills install -y",
-    "zoho:check": "node hub/zoho.mjs check"
+    "zoho:check": "node hub/zoho.mjs check",
+    "hub:deploy": "node scripts/webx-deploy.mjs"
   },
   "dependencies": {
     "axe-core": "^4.14.1",

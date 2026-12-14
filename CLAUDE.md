@@ -96,6 +96,7 @@ npm run gates:quick    # without Lighthouse, React Doctor and the legacy scan
 npm start              # serve out/ with production headers on :4173
 npm run preview        # build WITH the preview toolbar + serve with the feedback relay on :4173
 npm run zoho:check     # verify Zoho Sprints credentials in .env.local
+npm run hub:deploy     # build the preview + put it with the WebX Hub on a VM (HTTPS, see hub/README.md)
 ```
 
 ## Git

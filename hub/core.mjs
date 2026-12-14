@@ -175,7 +175,10 @@ export function createHub(o) {
             ? { type: "webx-auth", token: sign({ login: user.login, avatar: user.avatar_url, perm, repo: st.repo }, 12 * 3600), user: user.login, perm }
             : { type: "webx-auth", error: `${user.login} has no access to ${st.repo}` };
         return html(res, 200, `<!doctype html><meta charset="utf-8"><title>WebX login</title><p>${payload.error ?? "Signed in. You can close this window."}</p>
-<script>window.opener && window.opener.postMessage(${JSON.stringify(payload).replace(/</g, "\\u003c")}, ${JSON.stringify(st.origin)}); setTimeout(() => window.close(), 400);</script>`);
+<script>const p = ${JSON.stringify(payload).replace(/</g, "\\u003c")};
+window.opener && window.opener.postMessage(p, ${JSON.stringify(st.origin)});
+if (location.origin === ${JSON.stringify(st.origin)} && "BroadcastChannel" in window) new BroadcastChannel("webx-login").postMessage(p);
+setTimeout(() => window.close(), 600);</script>`);
       }
 
       cors(req, res);

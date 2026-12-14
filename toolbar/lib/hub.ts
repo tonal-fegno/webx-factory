@@ -68,30 +68,34 @@ export function useSession() {
   );
 }
 
-/** GitHub login in a popup; the hub posts the signed token back to this window. */
+/** GitHub login in a popup; the hub sends the signed token back to this window.
+ * postMessage needs window.opener, which Cross-Origin-Opener-Policy cuts once the popup visits github.com,
+ * so a hub on the site's own origin also answers on a BroadcastChannel. */
 export function login(): Promise<string | null> {
-  const w = window.open(`${HUB || location.origin}/__webx/auth/login?${new URLSearchParams({ site: SITE, origin: location.origin })}`, "webx-login", "width=520,height=680");
+  window.open(`${HUB || location.origin}/__webx/auth/login?${new URLSearchParams({ site: SITE, origin: location.origin })}`, "webx-login", "width=520,height=680");
   const hubOrigin = HUB ? new URL(HUB).origin : location.origin;
+  const channel = "BroadcastChannel" in window ? new BroadcastChannel("webx-login") : null;
   return new Promise((resolve) => {
-    const onMsg = (e: MessageEvent) => {
-      if (e.origin !== hubOrigin || e.data?.type !== "webx-auth") return;
+    let done = false;
+    const finish = (data: { token?: string; error?: string } | null) => {
+      if (done) return;
+      done = true;
       removeEventListener("message", onMsg);
-      if (e.data.token) {
-        sessionStorage.setItem(TOKEN, e.data.token);
+      channel?.close();
+      clearTimeout(timer);
+      if (data?.token) {
+        sessionStorage.setItem(TOKEN, data.token);
         sessionStorage.removeItem(FORCE);
       }
-      refreshSession().then(() => resolve(e.data.error ?? null));
+      refreshSession().then(() => resolve(data?.error ?? null));
+    };
+    const onMsg = (e: MessageEvent) => {
+      if (e.origin === hubOrigin && e.data?.type === "webx-auth") finish(e.data);
     };
     addEventListener("message", onMsg);
-    const t = setInterval(() => {
-      if (w?.closed) {
-        clearInterval(t);
-        setTimeout(() => {
-          removeEventListener("message", onMsg);
-          resolve(null);
-        }, 500);
-      }
-    }, 500);
+    if (channel) channel.onmessage = (e) => e.data?.type === "webx-auth" && finish(e.data);
+    // The popup's `closed` flag is unreliable under COOP, so give the person time to sign in instead.
+    const timer = setTimeout(() => finish(null), 5 * 60_000);
   });
 }
 
@@ -99,6 +103,9 @@ export function logout() {
   sessionStorage.removeItem(TOKEN);
   refreshSession();
 }
+
+/** True when this tab was switched to the client view as a demo (not a real client link). */
+export const isForcedClient = () => sessionStorage.getItem(FORCE) === "client";
 
 /** Switch between the team and client view on your own machine (demo). */
 export function setForcedView(v: "client" | null, key?: string) {

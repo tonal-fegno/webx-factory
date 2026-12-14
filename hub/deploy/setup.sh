@@ -19,7 +19,8 @@ if sudo iptables -C INPUT -p tcp --dport 80 -j ACCEPT 2>/dev/null; then :; else
 fi
 
 echo "› starting hub + site"
+# --force-recreate: a changed hub.env or site folder only reaches running containers when they restart.
 # Compose reads .env next to docker-compose.yml, so later "docker compose ps/logs" know the domain too.
 echo "WEBX_DOMAIN=$(cat domain)" > .env
-sudo docker compose up -d --build --remove-orphans
+sudo docker compose up -d --build --remove-orphans --force-recreate
 sudo docker compose ps

@@ -8,7 +8,7 @@ import { Icon } from "./icons";
 import { HOST_ID, describe, isToolbar } from "./lib/dom";
 import { useLogs, useVitals, fmtVital, THRESHOLDS } from "./lib/store";
 import type { Draft, Target } from "./lib/types";
-import { useSession, login, logout, setForcedView, clientLink, type Session } from "./lib/hub";
+import { useSession, login, logout, setForcedView, clientLink, isForcedClient, type Session } from "./lib/hub";
 import { FeedbackPanel } from "./panels/Feedback";
 import { ConsolePanel } from "./panels/Console";
 import { SpeedPanel } from "./panels/Speed";
@@ -290,10 +290,10 @@ function Who({ session, onError }: { session: Session; onError: (e: string | nul
       <button type="button" className="tab" onClick={() => login().then(onError)}>
         Team login
       </button>
-    ) : (
+    ) : isForcedClient() ? (
       <button type="button" className="tab" onClick={() => setForcedView(null)} title="Back to the team view (only on your own machine)">
         Team view
       </button>
-    );
+    ) : null;
   return null;
 }

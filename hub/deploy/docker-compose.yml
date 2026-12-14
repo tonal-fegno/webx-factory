@@ -1,0 +1,27 @@
+# WebX Hub + preview site on one VM, one HTTPS origin.
+#   https://$WEBX_DOMAIN/          the preview build (out/ with the toolbar), from ./site
+#   https://$WEBX_DOMAIN/__webx/*  the hub
+# Caddy gets the HTTPS certificate by itself. Started by setup.sh; `npm run hub:deploy` uploads everything.
+services:
+  hub:
+    build: ./hub
+    restart: unless-stopped
+    env_file: ./hub.env
+    volumes:
+      - hub-data:/data
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [hub]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    environment:
+      WEBX_DOMAIN: ${WEBX_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv:ro
+      - caddy-data:/data
+      - caddy-config:/config
+volumes:
+  hub-data:
+  caddy-data:
+  caddy-config:

@@ -44,3 +44,6 @@ qa/shots/
 qa/report/
 .claude/skills/design-taste-frontend/
 qa/feedback/
+
+# npm run hub:deploy (VM address + SSH key path)
+.webx-deploy.json

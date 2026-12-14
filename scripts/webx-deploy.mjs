@@ -92,7 +92,7 @@ fs.rmSync(dir, { recursive: true, force: true });
 const ssh = ["-i", key, "-o", "StrictHostKeyChecking=accept-new"];
 run("scp", [...ssh, tgz, `${user}@${ip}:/tmp/webx.tgz`]);
 fs.rmSync(tgz, { force: true });
-run("ssh", [...ssh, `${user}@${ip}`, "mkdir -p ~/webx && rm -rf ~/webx/site && tar -xzf /tmp/webx.tgz -C ~/webx && rm /tmp/webx.tgz && chmod 600 ~/webx/hub.env && bash ~/webx/setup.sh"]);
+run("ssh", [...ssh, `${user}@${ip}`, "mkdir -p ~/webx/site && find ~/webx/site -mindepth 1 -delete && tar -xzf /tmp/webx.tgz -C ~/webx && rm /tmp/webx.tgz && chmod 600 ~/webx/hub.env && bash ~/webx/setup.sh"]);
 
 const hub = createHub({ secret: env.WEBX_HUB_SECRET, sites: {} });
 console.log(`\nWebX preview + hub at ${url}  (first HTTPS certificate can take a minute)`);

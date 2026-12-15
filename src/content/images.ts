@@ -5,7 +5,7 @@ export const IMAGES = {
   "gallery-2": { "w": 900, "h": 1350, "widths": [480, 960] },
   "gallery-3": { "w": 1000, "h": 1000, "widths": [480, 960] },
   "gallery-4": { "w": 1000, "h": 1000, "widths": [480, 960] },
-  "hero-cutout": { "w": 1000, "h": 1400, "widths": [480, 960] },
+  "hero-cutout": { "w": 1600, "h": 2240, "widths": [480, 960, 1600] },
   "hero-photo": { "w": 1800, "h": 1200, "widths": [480, 960, 1600] },
   "service-1": { "w": 1000, "h": 1250, "widths": [480, 960] },
   "service-2": { "w": 1000, "h": 1250, "widths": [480, 960] },

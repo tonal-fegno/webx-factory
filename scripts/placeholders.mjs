@@ -32,7 +32,8 @@ function photo(w, h, i, label) {
 }
 
 // Cut-out style figure on transparent background (for the spotlight hero).
-const cutout = `<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1400">
+// Vector, so it is rasterised at 1600px wide: a 3x phone needs ~1060px, 1600 covers the 1600w step.
+const cutout = `<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="2240" viewBox="0 0 1000 1400">
   <defs><linearGradient id="s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d9d4c8"/><stop offset="1" stop-color="#8d887d"/></linearGradient></defs>
   <g fill="url(#s)">
     <circle cx="500" cy="250" r="130"/>

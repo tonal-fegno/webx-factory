@@ -4,6 +4,7 @@ import { useMotionValueEvent, useScroll } from "motion/react";
 import { useReduced } from "@/lib/useReduced";
 import { useRef, useState } from "react";
 import type { ImageName } from "@/content/images";
+import { Eyebrow } from "@/ui/Eyebrow";
 import { Pic } from "@/ui/Pic";
 
 export type Chapter = { title: string; body: string; image: ImageName; alt: string };
@@ -21,7 +22,7 @@ export function PinnedChapters({ id, eyebrow, title, items }: { id: string; eyeb
   useMotionValueEvent(scrollYProgress, "change", (v) => setActive(Math.min(items.length - 1, Math.floor(v * items.length))));
   const head = (
     <>
-      {eyebrow && <p className="eyebrow mb-4">{eyebrow}</p>}
+      {eyebrow && <Eyebrow className="mb-4">{eyebrow}</Eyebrow>}
       <h2 id={id} className="display text-5xl sm:text-6xl">
         {title}
       </h2>

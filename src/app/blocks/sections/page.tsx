@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import {
-  AppFrame, Bento, CloseWord, ComparisonTable, PeekList, PhotoPair, PricingPlans, QuoteStat, ServicesList, TabsTour, TimelineRail, VisitInfo,
+  AppFrame, Bento, CloseWord, ComparisonTable, PeekList, PhotoCards, PhotoPair, PricingPlans, QuoteStat, ServicesList, Stats, StickyPhotoList, TabsTour, TimelineRail, VisitInfo,
 } from "@/blocks";
+import { Eyebrow } from "@/ui/Eyebrow";
 import { Section } from "@/ui/Section";
 
 // Catalogue of section blocks harvested in batch 2 (pricing, proof, software tour, services, visit, closing).
@@ -126,6 +127,45 @@ export default function SectionBlocks(): ReactNode {
       <Section labelledBy="b-visit">
         <h2 id="b-visit" className="display mb-12 text-5xl">Visit</h2>
         <VisitInfo address={["Street and number", "Area, City"]} mapUrl="https://maps.google.com" hours={[{ days: "Mon–Fri", time: "07:00–19:00" }, { days: "Sat–Sun", time: "08:00–14:00" }]} facts={[{ k: "Parking", v: "On the street" }, { k: "Step-free", v: "Yes" }]} image="hero-photo" alt="" />
+      </Section>
+
+      <Label name='Stats variant="dot"' note="trust bar: big values, short labels, no lines · from Dom's Academy" />
+      <Section labelledBy="b-trust" tight>
+        <h2 id="b-trust" className="sr-only">Why people trust us</h2>
+        <Stats variant="dot" items={[
+          { value: "4th", label: "Short fact behind the value" },
+          { value: "2019", label: "Year the business started" },
+          { value: "2", label: "Locations" },
+          { value: "A+", label: "An accreditation, if real" },
+        ]} />
+      </Section>
+
+      <Label name="Eyebrow mark" note='LAYOUT.eyebrow = "rule" | "dot" (one line in site.ts, every eyebrow follows)' />
+      <Section labelledBy="b-eyebrow" tight>
+        <div className="grid gap-10 sm:grid-cols-2">
+          <div><Eyebrow mark="rule" className="mb-4">Rule mark</Eyebrow><h2 id="b-eyebrow" className="display text-4xl">Short accent line</h2></div>
+          <div><Eyebrow mark="dot" className="mb-4">Dot mark</Eyebrow><p className="display text-4xl">Small accent dot</p></div>
+        </div>
+      </Section>
+
+      <Label name="PhotoCards" note="2–3 tall photo cards, black and white to colour + slow zoom on hover · programmes, services" />
+      <Section labelledBy="b-photocards">
+        <h2 id="b-photocards" className="display mb-12 text-5xl">Two ways in</h2>
+        <PhotoCards items={[
+          { title: "First programme", body, image: "service-1", href: "#a", cta: "Explore", mark: "01" },
+          { title: "Second programme", body, image: "service-2", href: "#b", cta: "Explore", mark: "02" },
+        ]} />
+      </Section>
+
+      <Label name="StickyPhotoList" note="photo stays put and changes as each item scrolls past · benefits, values" />
+      <Section labelledBy="b-sticky">
+        <h2 id="b-sticky" className="display mb-4 text-5xl">Why it helps</h2>
+        <StickyPhotoList items={[
+          { title: "First reason", body, image: "about", alt: "Sample photo one" },
+          { title: "Second reason", body, image: "gallery-2", alt: "Sample photo two" },
+          { title: "Third reason", body, image: "team-1", alt: "Sample photo three" },
+          { title: "Fourth reason", body, image: "service-3", alt: "Sample photo four" },
+        ]} />
       </Section>
 
       <Label name="CloseWord" note="last line + action, then the name huge" />

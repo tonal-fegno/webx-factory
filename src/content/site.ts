@@ -56,10 +56,19 @@ export const NAV: NavItem[] = [
  * Site chrome. header: "classic" (logo left, links right) · "centre" (links on the page axis) · "split" (links left, name centred:
  * places, shops, studios). footer: "columns" · "name" (the name set huge) · "visit" (address, hours, way there: places) ·
  * "statement" (one big line + button on a raised slab: software).
+ * eyebrow: "rule" (short accent line) · "dot" (small accent dot). sections: "banded" (bg/surface bands, optional rules) ·
+ * "seamless" (one background, no divider lines: dark, photo-led sites; space and photos separate the sections).
  */
-export const LAYOUT: { header: "classic" | "centre" | "split"; footer: "columns" | "name" | "visit" | "statement" } = {
+export const LAYOUT: {
+  header: "classic" | "centre" | "split";
+  footer: "columns" | "name" | "visit" | "statement";
+  eyebrow: "rule" | "dot";
+  sections: "banded" | "seamless";
+} = {
   header: "classic",
   footer: "columns",
+  eyebrow: "rule",
+  sections: "banded",
 };
 
 export const PRIMARY_CTA = { href: "/contact/#enquire", label: "Book a visit" } as const;

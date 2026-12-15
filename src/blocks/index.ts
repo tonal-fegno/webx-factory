@@ -55,3 +55,5 @@ export { VisitInfo } from "./VisitInfo";
 export { PricingPlans } from "./PricingPlans";
 export { ComparisonTable } from "./ComparisonTable";
 export { CloseWord } from "./CloseWord";
+export { PhotoCards } from "./PhotoCards";
+export { StickyPhotoList } from "./StickyPhotoList";

@@ -10,7 +10,7 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 | `Hero` | `spotlight` · `split` · `center`; `watermark`, `outlineLine` | Home | spotlight = cut-out PNG on accent circle (needs `npm run cutout`). split = any portrait photo. center = full-bleed landscape photo. Scroll parallax, staggered headline. |
 | `PageHero` | `imageStyle="cutout" \| "frame"`, optional image, `watermark` | Inner pages | No JS needed to show (LCP-safe). |
 | `SectionHead` | `align="split" \| "center"`, `lead`, `watermark` | Top of most sections | |
-| `Stats` | `tiles` · `inline` | Proof numbers | Only real numbers from the client. |
+| `Stats` | `tiles` · `inline` · `dot` (trust bar: big values on one baseline, short label behind an accent dot, no lines) | Proof numbers | Only real numbers from the client. |
 | `FeatureGrid` | `tiles` · `list`; item `mark` | Pillars, benefits, process in brief | `mark` can be a number, glyph or kanji. |
 | `TextMedia` | `side="left" \| "right"`, `imageStyle="frame" \| "glow"`, `points`, children (CTA) | Story, about, service detail rows | Alternate `side` down a page. |
 | `CardGrid` | `image-top` · `overlay`; `cta` label | Services, programs, products | Whole card is a link. |
@@ -60,6 +60,8 @@ looks native in any theme. Run `npm run dev` and open **/blocks** to see every b
 | `ComparisonTable` | `columns`, rows `{label, cells}`, `highlight` | Plans, models, "us vs today" | Real `<table>` in a focusable region; sticky first column. |
 | `VisitInfo` | `address`, `mapUrl`, `hours`, `facts`, image | Places, showrooms | Address large, hours and facts as rows, map link (no embed). |
 | `CloseWord` | `title`, `cta`, `word` | Last section (not on a place) | CTA, then the name huge across the page (decorative). |
+| `PhotoCards` | items `{title, body, image, href, cta, pos?, mark?}` (2 or 3) | Programmes, services, products with real photos | Tall full-bleed cards, whole card is the link. One shared treatment (black and white + dark fade, colour and slow 4% zoom on hover; touch shows colour) so mixed shoots match. From Dom's Academy. |
+| `StickyPhotoList` | items `{title, body, image, alt, pos?, mark?}`, `side` | Benefits, values, reasons (3–5) | Photo stays put and cross-fades to the item in the middle of the screen; list scrolls normally. Phones: photo per item. Counts as the page's scroll moment. From Dom's Academy. |
 
 Primitives in `src/ui/`: `Button` (`primary` · `ghost` · `inverse`), `Pic` (AVIF/WebP `<picture>` from the manifest), `Reveal` (fade-up on scroll), `Section` (`tone="bg" | "surface" | "accent"`, `border`, `tight`), `Eyebrow`, `Logo` (monogram until a logo is set), `JsonLd`, `MotionProvider`, `SmoothScroll`.
 
@@ -78,3 +80,6 @@ Scroll and hover moments are demoed at `/blocks/motion`, section blocks (pricing
 
 `src/themes/ink.css` (dark, condensed, sharp corners; from the Dom's Academy pilot) and `src/themes/paper.css` (light, editorial, rounded). Switch with the one `@import` line in `src/app/globals.css`. A theme defines colours, radii, easing and the display-type shape (`--display-weight`, `--display-stretch`, `--display-case`, `--display-leading`, `--display-tracking`).
 
+**Site-wide switches** (`LAYOUT` in `src/content/site.ts`): `eyebrow: "rule" | "dot"` sets the mark on every eyebrow (`<Eyebrow>`, hero).
+`sections: "seamless"` puts every `Section`, `CtaBand` and `CloseWord` on the page background with no divider rules
+(dark, photo-led sites like Dom's Academy: space and photos separate the sections); `"banded"` keeps bg/surface bands.

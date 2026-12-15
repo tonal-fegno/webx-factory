@@ -9,6 +9,8 @@ Run these skills in order. Keep a running time log in `docs/plan.md` (last secti
 
 0. **Intake**: if there is no written brief (or only a line or two), run the `intake` skill: rounds of 3–4 questions that fit the
    site type, ending in `brief/brief.md`. ✋ It stops for "Start the build?". Skip it only when `brief/` already holds a full brief.
+   On "Start", immediately run the reference collection of `design-research` (steps 0–2 and the moodboard) from `brief/brief.md`,
+   so the human gets `docs/moodboard.html` while `brief-to-plan` runs; step 2 below then finishes the research (patterns, section ideas, blocks).
 1. **Brief → plan**: run the `brief-to-plan` skill.
    ✋ Stop. Show the human the sitemap, the facts table and the questions for the client. Wait for "go" (they may answer some questions first).
 2. **Design research**: delegate to the `designer` agent, which runs the `design-research` skill (`docs/research.md`: references, section ideas, new blocks needed).

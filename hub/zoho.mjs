@@ -89,14 +89,53 @@ export async function resolveIds() {
   return ids;
 }
 
+/** People in the project, for "Assign to". Cached for 10 minutes. Returns [{ id, name, email }]. */
+let members = null;
+let membersAt = 0;
+export async function projectMembers() {
+  if (members && Date.now() - membersAt < 600_000) return members;
+  const i = await resolveIds();
+  const d = await api(`/team/${i.team}/projects/${i.project}/users/`, { query: { action: "data", index: 1, range: 200 } });
+  members = parseUsers(d);
+  membersAt = Date.now();
+  return members;
+}
+
+/**
+ * Zoho returns users as positional rows ({ userIds, userJObj: { id: [...] }, user_prop: { displayName: 0, emailId: 1 } }),
+ * or as objects in the converted format. Read either; never guess positions that user_prop does not name.
+ */
+function parseUsers(d) {
+  const out = [];
+  if (d?.userJObj && d?.user_prop) {
+    const at = (row, k) => (typeof d.user_prop[k] === "number" ? row[d.user_prop[k]] : undefined);
+    for (const id of d.userIds ?? Object.keys(d.userJObj)) {
+      const row = d.userJObj[id];
+      if (Array.isArray(row)) out.push({ id: String(id), name: String(at(row, "displayName") ?? at(row, "userName") ?? id), email: at(row, "emailId") ?? "" });
+    }
+    return out;
+  }
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (!v || typeof v !== "object") return;
+    const id = v.userId ?? v.zsuserId ?? v.id;
+    const name = v.displayName ?? v.userName ?? v.name;
+    if (id && name && typeof name === "string") out.push({ id: String(id), name, email: v.emailId ?? v.email ?? "" });
+    else Object.values(v).forEach(walk);
+  };
+  walk(d);
+  return out;
+}
+
 // Zoho renders the description as HTML; the report quotes page markup, so show it as text.
 const escapeHtml = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 
 /** Create a Bug item in the backlog (or ZOHO_SPRINT_ID). Returns { itemId, itemNo, url }. */
-export async function createBug({ title, description, priority = "Medium" }) {
+export async function createBug({ title, description, priority = "Medium", assignee }) {
   const i = await resolveIds();
   const form = { name: title.slice(0, 250), projitemtypeid: i.bug, description: escapeHtml(description).replace(/\n/g, "<br>") };
   if (i.priority[priority]) form.projpriorityid = i.priority[priority];
+  if (assignee) form.users = JSON.stringify([String(assignee)]);
   const d = await api(`/team/${i.team}/projects/${i.project}/sprints/${i.sprint}/item/`, { method: "POST", form });
   const itemId = find(d, /^(itemId|addedItemId)$/i) ?? find(d, /itemid/i);
   const itemNo = find(d, /^itemNo$/i) ?? "";
@@ -124,5 +163,11 @@ if (process.argv[1] && import.meta.filename === path.resolve(process.argv[1])) {
       process.exit(1);
     }
     console.log(await resolveIds());
+    try {
+      const m = await projectMembers();
+      console.log(`members (for "Assign to"): ${m.length ? m.map((u) => u.name).join(", ") : "none found"}`);
+    } catch (e) {
+      console.log(`members: not readable (${e.message.slice(0, 160)}). Bugs still work, without "Assign to". If it is a scope error, add ZohoSprints.teamusers.READ to the Self Client scope and make a new refresh token.`);
+    }
   } else console.log("usage: node hub/zoho.mjs check");
 }

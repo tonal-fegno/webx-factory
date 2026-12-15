@@ -66,8 +66,11 @@ ZOHO_CLIENT_SECRET=...
 ZOHO_REFRESH_TOKEN=...        # scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
 ZOHO_TEAM_ID=...              # Zoho Sprints workspace (team) id
 ZOHO_PROJECT_ID=...           # the client's Sprints project
-npm run zoho:check            # verifies and prints the backlog, Bug type and priority ids
+npm run zoho:check            # verifies and prints the backlog, Bug type, priority ids and project members
 ```
+
+The team sees **Assign to** (the Zoho project's members) in the bug form; the bug is created assigned to that person.
+Clients never see the member list.
 
 Without credentials it runs in local mode (same UI, `WX-<n>` keys), which is enough for a demo.
 

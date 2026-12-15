@@ -21,6 +21,7 @@ export type Draft = {
   note: string;
   type: "Bug" | "UI" | "Content" | "Accessibility" | "Performance" | "Security";
   priority: "Low" | "Medium" | "High";
+  assignee?: string; // Zoho Sprints user id
   source: string; // which panel raised it
   target?: Target;
 };

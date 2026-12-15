@@ -6,7 +6,7 @@ description: Turn a client brief (notes, docs, images, links in brief/) into a s
 # Brief → plan
 
 ## Input
-Everything in `brief/`: chat exports, PDFs, Word docs, voice-note transcripts, photos, logo, links to old sites or social pages.
+`brief/brief.md` first if it exists (written by the `intake` skill: its facts table and open questions are the starting point), then everything else in `brief/`: chat exports, PDFs, Word docs, voice-note transcripts, photos, logo, links to old sites or social pages.
 Also anything the human pasted in the conversation. If links cannot be fetched (login walls, AI-mode links), say so and ask for a copy.
 
 ## Steps

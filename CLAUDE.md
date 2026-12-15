@@ -11,6 +11,7 @@ Every new client site is created from this template, so these rules apply to eve
 | Step | Skill | Output | Owner agent |
 | --- | --- | --- | --- |
 | 0 | `/ship-site` | runs the whole pipeline below with checkpoints | — |
+| 0a | `/intake` | interactive Q&A that fits the site type → `brief/brief.md` ✋ | — |
 | 1 | `/brief-to-plan` | `docs/plan.md`, `src/content/site.ts` filled, questions for the client ✋ | — |
 | 2a | `/design-research` | `docs/research.md`: 8–12 references, section ideas, new blocks needed | `designer` |
 | 2b | `/design-direction` | `DESIGN.md` (tokens + rules), `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |

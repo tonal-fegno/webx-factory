@@ -7,6 +7,8 @@ description: Run the full WebX pipeline for a new client website, from brief to 
 
 Run these skills in order. Keep a running time log in `docs/plan.md` (last section) with start/end time of each step: the team reports delivery time per project.
 
+0. **Intake**: if there is no written brief (or only a line or two), run the `intake` skill: rounds of 3–4 questions that fit the
+   site type, ending in `brief/brief.md`. ✋ It stops for "Start the build?". Skip it only when `brief/` already holds a full brief.
 1. **Brief → plan**: run the `brief-to-plan` skill.
    ✋ Stop. Show the human the sitemap, the facts table and the questions for the client. Wait for "go" (they may answer some questions first).
 2. **Design research**: delegate to the `designer` agent, which runs the `design-research` skill (`docs/research.md`: references, section ideas, new blocks needed).

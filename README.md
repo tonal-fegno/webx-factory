@@ -17,7 +17,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 | Quality gates | `qa/` | Contrast, preview toolbar not in production, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
 | Preview toolbar | `toolbar/` | `<WebxToolbar />` on preview builds only: mark an issue → Zoho Sprints bug with screenshot and context; live console, web vitals, image weight/format, SEO, axe and security checks. `/fix-feedback` turns a bug into a PR. |
 | CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
-| Claude Code skills | `.claude/skills/` | `ship-site`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
+| Claude Code skills | `.claude/skills/` | `ship-site`, `intake`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
 | Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |
 | Modern Web Guidance | `.claude/settings.json` | Chrome team's plugin, enabled for every repo from this template: Claude looks up current native HTML/CSS patterns before writing UI. |
 | Team rules | `CLAUDE.md` | Stack, folder rules, design principles, hard rules. Claude reads it on every task. |
@@ -29,6 +29,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 2. **Install the design skills** once per clone: `npm run skills` (taste-skill + Vercel web-design-guidelines, pinned in `skills-lock.json`).
 3. **Open it in Claude Code** (web, desktop or CLI) and add the client's files to `brief/` (photos, logo, notes, documents).
 4. **Run `/ship-site`.** Claude works through the pipeline and stops at each checkpoint:
+   0. `/intake` (when there is no written brief) → questions that fit the site type in rounds of 3–4, ending in `brief/brief.md`. You approve before anything is built.
    1. `/brief-to-plan` → `docs/plan.md`: sitemap, facts, copy, **questions for the client**. You review, send the questions.
    2. `/design-research` → 8–12 reference sites (award sites + category leaders), section ideas, new blocks needed.
    3. `/design-direction` → 2–3 directions seeded by the research; you pick one → theme tokens, fonts, signature motif.

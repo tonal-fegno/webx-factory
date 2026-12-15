@@ -46,13 +46,18 @@ export function FeedbackPanel({
   const [recent, setRecent] = useState<Sent[]>([]);
   const [note, setNote] = useState<string | null>(null);
   const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const [membersError, setMembersError] = useState<string | null>(null);
   const zoho = !client && session.features.zoho;
   useEffect(() => {
     if (!zoho) return;
     api("/zoho/members")
-      .then((r) => (r.ok ? r.json() : []))
-      .then(setMembers)
-      .catch(() => {});
+      .then((r) => (r.ok ? r.json() : { members: [], error: `Hub error ${r.status}` }))
+      .then((j: { members?: { id: string; name: string }[]; error?: string } | { id: string; name: string }[]) => {
+        const list = Array.isArray(j) ? j : (j.members ?? []);
+        setMembers(list);
+        setMembersError(Array.isArray(j) ? null : (j.error ?? null));
+      })
+      .catch(() => setMembersError("Could not reach the hub"));
   }, [zoho]);
 
   const load = useCallback(() => {
@@ -192,6 +197,11 @@ export function FeedbackPanel({
               </select>
             </label>
           </div>
+        )}
+        {zoho && members.length === 0 && membersError && (
+          <p className="muted" style={{ margin: 0, fontSize: 12 }} title={membersError}>
+            Assign to is off: {membersError.length > 140 ? membersError.slice(0, 140) + "…" : membersError}
+          </p>
         )}
         {members.length > 0 && (
           <label>

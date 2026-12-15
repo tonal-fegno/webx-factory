@@ -115,16 +115,21 @@ function parseUsers(d) {
     }
     return out;
   }
+  // Converted format: objects whose keys vary by API version (userId / zsuserId, displayName / userDisplayName / name).
+  const pick = (o, re) => Object.entries(o).find(([k, v]) => re.test(k) && (typeof v === "string" || typeof v === "number"))?.[1];
   const walk = (v) => {
     if (Array.isArray(v)) return v.forEach(walk);
     if (!v || typeof v !== "object") return;
-    const id = v.userId ?? v.zsuserId ?? v.id;
-    const name = v.displayName ?? v.userName ?? v.name;
-    if (id && name && typeof name === "string") out.push({ id: String(id), name, email: v.emailId ?? v.email ?? "" });
+    const id = pick(v, /^(zs)?user_?id$|^id$/i);
+    const name = pick(v, /^(user)?(display)?_?name$/i);
+    if (id && typeof name === "string") out.push({ id: String(id), name, email: pick(v, /^(email|emailid|mail)$/i) ?? "" });
     else Object.values(v).forEach(walk);
   };
   walk(d);
-  return out;
+  // userDisplayName maps { id: name } in some responses
+  if (!out.length && d?.userDisplayName && typeof d.userDisplayName === "object")
+    for (const [id, name] of Object.entries(d.userDisplayName)) if (typeof name === "string") out.push({ id, name, email: "" });
+  return [...new Map(out.map((u) => [u.id, u])).values()];
 }
 
 // Zoho renders the description as HTML; the report quotes page markup, so show it as text.

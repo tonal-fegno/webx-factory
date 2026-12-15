@@ -217,12 +217,13 @@ setTimeout(() => window.close(), 600);</script>`);
 
       // Zoho project members for "Assign to" (team only; names and emails stay away from clients).
       if (route === "/zoho/members" && req.method === "GET") {
-        if (!team || !zohoConfigured()) return json(res, 200, []);
+        if (!team || !zohoConfigured()) return json(res, 200, { members: [] });
         try {
-          return json(res, 200, (await projectMembers()).map(({ id, name }) => ({ id, name })));
+          const members = (await projectMembers()).map(({ id, name }) => ({ id, name }));
+          return json(res, 200, { members, error: members.length ? undefined : "Zoho returned no members for this project" });
         } catch (e) {
           console.warn(`  Zoho members: ${e.message}`);
-          return json(res, 200, []);
+          return json(res, 200, { members: [], error: e.message.slice(0, 300) });
         }
       }
 

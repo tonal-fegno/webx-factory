@@ -20,7 +20,7 @@ import { WebxToolbar } from "@webx/toolbar";
 | Security | Response headers (CSP, HSTS, nosniff, framing, Referrer/Permissions-Policy, COOP), HTTPS + mixed content, exposed keys in shipped JS, JS-readable cookies, CSP violations. | Report bug |
 | Gates | Last `npm run gates` run (Lighthouse and the other gates). PageSpeed Insights button on public https previews. | |
 
-The bar is a small pill (W + Feedback) in a corner. **W** opens the tools panel (Console, Speed, Images, SEO, A11y, Security, Gates) and shows one health dot (green / amber / red) for the page. Drag the W to move the bar to any corner (remembered per browser). `Alt+Shift+W` hides/shows it. Esc cancels element picking.
+The bar is a small pill (W + Feedback) in a corner. **W** opens the tools panel (Console, Speed, Images, SEO, A11y, Security, Gates) and shows one health dot (green / amber / red) for the page. Drag the W to move the bar to any corner (remembered per browser). `Alt+Shift+W` hides/shows it. Failed API calls (fetch and XHR) show in **Console** with **Details** (request + response status, headers, body) and **Copy cURL**; **Report bug** puts both into the bug. Authorization, cookies, API keys and token/password fields are replaced with `[redacted]` when the call is captured, so they never reach the panel or Zoho. Esc cancels element picking.
 
 ## When it is on
 
@@ -66,8 +66,15 @@ ZOHO_CLIENT_SECRET=...
 ZOHO_REFRESH_TOKEN=...        # scope ZohoSprints.items.ALL,ZohoSprints.projects.READ
 ZOHO_TEAM_ID=...              # Zoho Sprints workspace (team) id
 ZOHO_PROJECT_ID=...           # the client's Sprints project
-npm run zoho:check            # verifies and prints the backlog, Bug type and priority ids
+npm run zoho:check            # verifies and prints the backlog, Bug type, priority ids and project members
 ```
+
+The team sees **Assign to** (the Zoho project's members) in the bug form; the bug is created assigned to that person.
+Clients never see the member list.
+
+When a Fix with AI PR (or any PR with the `<!-- webx-zoho {...} -->` line) is merged, `.github/workflows/webx-zoho-merged.yml`
+moves the Zoho item to **QA Ready** (repo variable `ZOHO_QA_STATUS` to use another status) and comments with the PR link
+and what changed. It uses the same `ZOHO_*` repo secrets as the hub deploy.
 
 Without credentials it runs in local mode (same UI, `WX-<n>` keys), which is enough for a demo.
 

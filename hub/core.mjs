@@ -13,7 +13,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { zohoConfigured, createBug, attachScreenshot } from "./zoho.mjs";
+import { zohoConfigured, createBug, attachScreenshot, projectMembers } from "./zoho.mjs";
 
 const b64u = (b) => Buffer.from(b).toString("base64url");
 const KEY_RE = /^WX-\d{1,6}$/;
@@ -67,7 +67,7 @@ export function createHub(o) {
   const save = (repo, rec) => {
     fs.writeFileSync(path.join(dirFor(repo), `${rec.key}.json`), JSON.stringify(rec, null, 2));
     const idx = index(repo).filter((x) => x.key !== rec.key);
-    const entry = { key: rec.key, title: rec.title, url: rec.zoho?.url, mode: rec.zoho ? "zoho" : "local", author: rec.author, view: rec.view, created: rec.created, fix: rec.fix ?? null };
+    const entry = { key: rec.key, title: rec.title, url: rec.zoho?.url, mode: rec.zoho ? "zoho" : "local", author: rec.author, assignee: rec.assignee?.name, view: rec.view, created: rec.created, fix: rec.fix ?? null };
     fs.writeFileSync(path.join(dirFor(repo), "index.json"), JSON.stringify([entry, ...idx].sort((a, b) => b.created.localeCompare(a.created)), null, 2));
   };
 
@@ -215,6 +215,17 @@ setTimeout(() => window.close(), 600);</script>`);
         return json(res, 200, JSON.parse(fs.readFileSync(o.gatesFile, "utf8")));
       }
 
+      // Zoho project members for "Assign to" (team only; names and emails stay away from clients).
+      if (route === "/zoho/members" && req.method === "GET") {
+        if (!team || !zohoConfigured()) return json(res, 200, []);
+        try {
+          return json(res, 200, (await projectMembers()).map(({ id, name }) => ({ id, name })));
+        } catch (e) {
+          console.warn(`  Zoho members: ${e.message}`);
+          return json(res, 200, []);
+        }
+      }
+
       if (route === "/feedback" && req.method === "GET") return json(res, 200, team ? index(site.repo).slice(0, 20) : []);
 
       if (shot && req.method === "GET") {
@@ -246,6 +257,7 @@ setTimeout(() => window.close(), 600);</script>`);
           title: String(b.title ?? "").slice(0, 250),
           type: b.type,
           priority: b.priority,
+          assignee: null,
           source: b.source,
           note: String(b.note ?? "").slice(0, 8000),
           target: b.target ?? null,
@@ -262,7 +274,9 @@ setTimeout(() => window.close(), 600);</script>`);
         let warning;
         if (zohoConfigured()) {
           try {
-            rec.zoho = await createBug({ title: `[${key}] ${rec.title}`, description: `${rec.description}\n\nReported by ${author} (${me.view})`, priority: rec.priority });
+            // Only the team assigns, and only to someone who is in the project.
+            if (team && b.assignee) rec.assignee = (await projectMembers().catch(() => [])).find((m) => m.id === String(b.assignee)) ?? null;
+            rec.zoho = await createBug({ title: `[${key}] ${rec.title}`, description: `${rec.description}\n\nReported by ${author} (${me.view})`, priority: rec.priority, assignee: rec.assignee?.id });
             if (img && rec.zoho.itemId) await attachScreenshot(rec.zoho.itemId, `${key}.jpg`, img).catch((e) => console.warn(`  screenshot not attached: ${e.message}`));
           } catch (e) {
             warning = `Zoho failed, saved on the hub: ${e.message}`;

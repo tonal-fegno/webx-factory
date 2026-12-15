@@ -11,7 +11,7 @@ const PRIORITIES: Draft["priority"][] = ["Low", "Medium", "High"];
 const blank: Draft = { title: "", note: "", type: "UI", priority: "Medium", source: "Feedback" };
 
 type Fix = { status: string; by?: string; run?: { url: string } | null; pr?: { url: string; number: number } | null } | null;
-type Sent = { key: string; title: string; url?: string; mode: string; author?: string; view?: string; fix: Fix };
+type Sent = { key: string; title: string; url?: string; mode: string; author?: string; assignee?: string; view?: string; fix: Fix };
 
 const FIX_LABEL: Record<string, string> = {
   queued: "AI fix queued…",
@@ -45,6 +45,15 @@ export function FeedbackPanel({
   const [result, setResult] = useState<SendResult | null>(null);
   const [recent, setRecent] = useState<Sent[]>([]);
   const [note, setNote] = useState<string | null>(null);
+  const [members, setMembers] = useState<{ id: string; name: string }[]>([]);
+  const zoho = !client && session.features.zoho;
+  useEffect(() => {
+    if (!zoho) return;
+    api("/zoho/members")
+      .then((r) => (r.ok ? r.json() : []))
+      .then(setMembers)
+      .catch(() => {});
+  }, [zoho]);
 
   const load = useCallback(() => {
     if (client) return;
@@ -184,6 +193,19 @@ export function FeedbackPanel({
             </label>
           </div>
         )}
+        {members.length > 0 && (
+          <label>
+            Assign to
+            <select value={d.assignee ?? ""} onChange={(e) => set({ assignee: e.target.value || undefined })}>
+              <option value="">Unassigned</option>
+              {members.map((m) => (
+                <option key={m.id} value={m.id}>
+                  {m.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <p className="muted" style={{ margin: 0, fontSize: 12 }}>
           {client ? "A screenshot of this page goes with it, so we see what you see." : `Sent with it: screenshot, URL, ${innerWidth}×${innerHeight} viewport, browser, selector, recent console errors and web vitals.`}
         </p>
@@ -215,6 +237,7 @@ export function FeedbackPanel({
                 </div>
                 <div className="meta">
                   {s.author && <span>{s.view === "client" ? `client · ${s.author}` : s.author}</span>}
+                  {s.assignee && <span>→ {s.assignee}</span>}
                   {s.fix && (
                     <span className={s.fix.status === "pr" || s.fix.status === "merged" ? "good" : s.fix.status === "failed" ? "bad" : "mid"}>
                       {FIX_LABEL[s.fix.status] ?? s.fix.status}

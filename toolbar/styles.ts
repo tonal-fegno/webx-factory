@@ -87,6 +87,7 @@ textarea { min-height: 84px; resize: vertical; }
 .imgrow { display: flex; gap: 10px; align-items: flex-start; }
 .imgrow img { width: 44px; height: 44px; object-fit: cover; border-radius: 6px; background: var(--line); flex: none; }
 .pill.info { background: var(--line); }
+.http { margin: 8px 0 0; padding: 8px; max-height: 260px; overflow: auto; border-radius: 8px; background: var(--bg); border: 1px solid var(--line); font: 11.5px/1.45 ui-monospace, SFMono-Regular, Menlo, monospace; white-space: pre-wrap; word-break: break-all; }
 .empty { padding: 18px 4px; text-align: center; color: var(--muted); }
 a { color: var(--acc2); }
 @media (max-width: 640px) {

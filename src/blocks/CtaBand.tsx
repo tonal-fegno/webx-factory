@@ -1,4 +1,4 @@
-import { SITE, PRIMARY_CTA } from "@/content/site";
+import { LAYOUT, SITE, PRIMARY_CTA } from "@/content/site";
 import { Button } from "@/ui/Button";
 import { Reveal } from "@/ui/Reveal";
 
@@ -16,7 +16,7 @@ export function CtaBand({
 }) {
   const accent = tone === "accent";
   return (
-    <section aria-labelledby="cta-title" className={`grain relative overflow-hidden ${accent ? "bg-accent text-on-accent" : "border-t border-line bg-surface"}`}>
+    <section aria-labelledby="cta-title" className={`grain relative overflow-hidden ${accent ? "bg-accent text-on-accent" : LAYOUT.sections === "seamless" ? "bg-bg" : "border-t border-line bg-surface"}`}>
       {watermark && (
         <span
           aria-hidden

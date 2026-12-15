@@ -6,6 +6,7 @@ import type { ImageName } from "@/content/images";
 import { EASE } from "@/lib/motion";
 import { Pic } from "@/ui/Pic";
 import { Button } from "@/ui/Button";
+import { EyebrowMark } from "@/ui/Eyebrow";
 
 export type HeroProps = {
   /**
@@ -55,7 +56,7 @@ function Copy({ eyebrow, lines, outlineLine, lead, primary, secondary, center, o
           animate={{ opacity: 1 }}
           transition={{ duration: 0.8, delay: 0.1 }}
         >
-          <span aria-hidden className="inline-block h-px w-8 bg-accent" />
+          <EyebrowMark />
           {eyebrow}
         </m.p>
       )}

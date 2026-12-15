@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { LAYOUT } from "@/content/site";
 
 const tones = {
   bg: "bg-bg",
@@ -8,7 +9,10 @@ const tones = {
 
 export type Tone = keyof typeof tones;
 
-/** Standard section: vertical rhythm, container width, optional top border. */
+/**
+ * Standard section: vertical rhythm, container width, optional top border.
+ * LAYOUT.sections = "seamless": every section on the page background and no rules (tone "accent" still shows).
+ */
 export function Section({
   labelledBy,
   tone = "bg",
@@ -24,10 +28,13 @@ export function Section({
   className?: string;
   children: ReactNode;
 }) {
+  const seamless = LAYOUT.sections === "seamless";
+  const bg = seamless && tone === "surface" ? tones.bg : tones[tone];
+  const rule = border && !seamless;
   return (
     <section
       aria-labelledby={labelledBy}
-      className={`relative ${tones[tone]} ${border ? "border-t border-line" : ""} ${tight ? "py-16 md:py-20" : "py-24 md:py-32"} ${className}`}
+      className={`relative ${bg} ${rule ? "border-t border-line" : ""} ${tight ? "py-16 md:py-20" : "py-24 md:py-32"} ${className}`}
     >
       <div className="mx-auto max-w-7xl px-5 sm:px-8">{children}</div>
     </section>

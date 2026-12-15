@@ -55,7 +55,7 @@ blocking launch / nice to have).
 Then show a short summary (pages, theme, photo status, number of missing facts, top 3 open questions) and ask:
 
 ✋ "Brief ready. Start the build?" (options: "Start (recommended)", "Change something", "Stop here").
-Only on "Start" hand over to `brief-to-plan` (which reads `brief/brief.md` first) and continue `/ship-site`.
+Only on "Start" collect design references automatically (`design-research` steps 0–2 + `docs/moodboard.html`), then hand over to `brief-to-plan` (which reads `brief/brief.md` first) and continue `/ship-site`.
 
 ## Rules
 - Never invent facts or offer invented examples (prices, hours, menu items, reviews, staff, stats, awards).

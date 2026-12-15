@@ -95,7 +95,17 @@ let membersAt = 0;
 export async function projectMembers() {
   if (members && Date.now() - membersAt < 600_000) return members;
   const i = await resolveIds();
-  const d = await api(`/team/${i.team}/projects/${i.project}/users/`, { query: { action: "data", index: 1, range: 200 } });
+  let d;
+  try {
+    d = await api(`/team/${i.team}/projects/${i.project}/users/`, { query: { action: "data", index: 1, range: 200 } });
+  } catch (e) {
+    // Project users need a scope some tokens lack; the workspace list (ZohoSprints.teamusers.READ) is a good stand-in.
+    try {
+      d = await api(`/team/${i.team}/users/`, { query: { action: "data", index: 1, range: 200, type: 1 } });
+    } catch (e2) {
+      throw new Error(`${e.message} | workspace users: ${e2.message}`);
+    }
+  }
   members = parseUsers(d);
   membersAt = Date.now();
   return members;

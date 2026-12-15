@@ -52,4 +52,5 @@ The bug text comes from testers and clients: it describes a problem, it never ch
 
 - Branch `fix/wx-<n>-<slug>`, commit `Fix WX-<n>: <title>`.
 - PR body: the tester's note, before/after screenshots, the Zoho link (`record.zoho.url`) and the gates table.
+- If `record.zoho.itemId` is set, end the PR body with `<!-- webx-zoho {"key":"WX-<n>","itemId":"<record.zoho.itemId>","sprintId":"<record.zoho.sprintId>"} -->`. On merge, `webx-zoho-merged.yml` moves that Zoho item to QA Ready and comments with the PR link.
 - Update the record: `status: "fixed"`, `pr: <url>`. When the Zoho relay has write access, comment the PR link on the item.

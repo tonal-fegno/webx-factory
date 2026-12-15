@@ -1,0 +1,46 @@
+# When a PR that fixes a WebX toolbar bug is merged, move its Zoho Sprints item to "QA Ready" and comment with the
+# PR link and what changed. The Fix with AI workflow puts the item id in the PR body (<!-- webx-zoho {...} -->);
+# add the same line by hand to a PR you wrote yourself. Uses the ZOHO_* repo secrets (same as the hub deploy).
+# Optional repo variable ZOHO_QA_STATUS (default "QA Ready"): the status name in your Zoho project's workflow.
+name: WebX Zoho on merge
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: read
+
+jobs:
+  zoho:
+    if: github.event.pull_request.merged == true && contains(github.event.pull_request.body, 'webx-zoho')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            hub
+            scripts
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Update the Zoho item
+        env:
+          PR_BODY: ${{ github.event.pull_request.body }}
+          PR_URL: ${{ github.event.pull_request.html_url }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          MERGED_BY: ${{ github.event.pull_request.merged_by.login }}
+          ZOHO_QA_STATUS: ${{ vars.ZOHO_QA_STATUS }}
+          ZOHO_CLIENT_ID: ${{ secrets.ZOHO_CLIENT_ID }}
+          ZOHO_CLIENT_SECRET: ${{ secrets.ZOHO_CLIENT_SECRET }}
+          ZOHO_REFRESH_TOKEN: ${{ secrets.ZOHO_REFRESH_TOKEN }}
+          ZOHO_TEAM_ID: ${{ secrets.ZOHO_TEAM_ID }}
+          ZOHO_PROJECT_ID: ${{ secrets.ZOHO_PROJECT_ID }}
+          ZOHO_TEAM_NAME: ${{ secrets.ZOHO_TEAM_NAME }}
+          ZOHO_ACCOUNTS_URL: ${{ secrets.ZOHO_ACCOUNTS_URL }}
+          ZOHO_SPRINTS_API: ${{ secrets.ZOHO_SPRINTS_API }}
+        run: node scripts/zoho-pr-merged.mjs

@@ -72,6 +72,10 @@ npm run zoho:check            # verifies and prints the backlog, Bug type, prior
 The team sees **Assign to** (the Zoho project's members) in the bug form; the bug is created assigned to that person.
 Clients never see the member list.
 
+When a Fix with AI PR (or any PR with the `<!-- webx-zoho {...} -->` line) is merged, `.github/workflows/webx-zoho-merged.yml`
+moves the Zoho item to **QA Ready** (repo variable `ZOHO_QA_STATUS` to use another status) and comments with the PR link
+and what changed. It uses the same `ZOHO_*` repo secrets as the hub deploy.
+
 Without credentials it runs in local mode (same UI, `WX-<n>` keys), which is enough for a demo.
 
 ## The loop

@@ -6,7 +6,7 @@
 //   ZOHO_PROJECT_ID     project the bugs go to
 //   optional: ZOHO_SPRINT_ID (default: the project's backlog), ZOHO_BUG_TYPE_ID, ZOHO_PRIORITY_<LOW|MEDIUM|HIGH>_ID,
 //             ZOHO_ACCOUNTS_URL (default https://accounts.zoho.com), ZOHO_SPRINTS_API (default https://sprintsapi.zoho.com/zsapi),
-//             ZOHO_ITEM_URL (link template, {team} {project} {itemId} {itemNo})
+//             ZOHO_ITEM_URL (link template, {team} {project} {itemId} {itemNo}), ZOHO_ITEM_MODULE_ID (for comments)
 //
 //   node hub/zoho.mjs check     verify the credentials and print the ids the relay will use
 import path from "node:path";
@@ -141,7 +141,72 @@ export async function createBug({ title, description, priority = "Medium", assig
   const itemNo = find(d, /^itemNo$/i) ?? "";
   const tpl = env.ZOHO_ITEM_URL ?? "https://sprints.zoho.com/team/{team}";
   const url = tpl.replace("{team}", env.ZOHO_TEAM_NAME ?? "").replace("{project}", i.projNo).replace("{itemId}", itemId ?? "").replace("{itemNo}", itemNo);
-  return { itemId, itemNo, url };
+  return { itemId, itemNo, url, sprintId: i.sprint };
+}
+
+/** Sprint ids an item may have moved to since it was created: upcoming and active sprints. */
+async function openSprints() {
+  const i = await resolveIds();
+  const d = await api(`/team/${i.team}/projects/${i.project}/sprints/`, { query: { action: "data", index: 1, range: 100, type: "[1,2]" } }).catch(() => ({}));
+  const ids = new Set(Array.isArray(d.sprintIds) ? d.sprintIds.map(String) : []);
+  const walk = (v) => {
+    if (Array.isArray(v)) return v.forEach(walk);
+    if (v && typeof v === "object") for (const [k, x] of Object.entries(v)) (/^sprintId$/i.test(k) && (typeof x === "string" || typeof x === "number") ? ids.add(String(x)) : walk(x));
+  };
+  walk(d);
+  return [...ids];
+}
+
+/** The project's status id for a name like "QA Ready" (case and spaces ignored). */
+export async function statusId(name) {
+  const i = await resolveIds();
+  const d = await api(`/team/${i.team}/projects/${i.project}/itemstatus/`, { query: { action: "data", index: 1, range: 100 } });
+  const norm = (s) => String(s).toLowerCase().replace(/\s+/g, "");
+  const list = d.statuses ?? [];
+  const s = list.find((x) => norm(x.statusName) === norm(name));
+  if (!s) throw new Error(`No status "${name}" in this project (has: ${list.map((x) => x.statusName).join(", ")})`);
+  return String(s.statusId);
+}
+
+/** Module id of work items (DefaultModule_3), needed for comments. */
+async function itemModuleId() {
+  if (env.ZOHO_ITEM_MODULE_ID) return env.ZOHO_ITEM_MODULE_ID;
+  const i = await resolveIds();
+  const d = await api(`/team/${i.team}/settings/customization/modules/`, { query: { action: "data", index: 1, range: 250 } });
+  const m = (d.custommodules ?? []).find((x) => x.referenceName === "DefaultModule_3" || x.moduleName === "item");
+  if (!m) throw new Error("Item module not found; set ZOHO_ITEM_MODULE_ID");
+  return String(m.moduleId);
+}
+
+/**
+ * Move an item to a status and comment on it. The item may have left the backlog for a sprint since it was
+ * created, so try the sprint it was created in, then the backlog, then every upcoming/active sprint.
+ */
+export async function updateItem(itemId, { status, comment, sprintId }) {
+  const i = await resolveIds();
+  const result = {};
+  if (status) {
+    const sid = await statusId(status);
+    const tried = [...new Set([sprintId, i.sprint, ...(await openSprints())].filter(Boolean).map(String))];
+    let last;
+    for (const s of tried) {
+      try {
+        await api(`/team/${i.team}/projects/${i.project}/sprints/${s}/item/${itemId}/`, { method: "POST", form: { statusid: sid } });
+        result.sprint = s;
+        break;
+      } catch (e) {
+        last = e;
+      }
+    }
+    if (!result.sprint) throw new Error(`Could not move item ${itemId} (tried ${tried.length} sprints): ${last?.message}`);
+    result.status = status;
+  }
+  if (comment) {
+    const mod = await itemModuleId();
+    await api(`/team/${i.team}/projects/${i.project}/modules/${mod}/entity/${itemId}/notes/`, { method: "POST", form: { action: "addnotes", name: escapeHtml(comment).replace(/\n/g, "<br>") } });
+    result.comment = true;
+  }
+  return result;
 }
 
 /** Attach the screenshot to the item. Best effort: the relay keeps the local copy either way. */

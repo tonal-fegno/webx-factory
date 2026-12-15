@@ -20,7 +20,7 @@ import { WebxToolbar } from "@webx/toolbar";
 | Security | Response headers (CSP, HSTS, nosniff, framing, Referrer/Permissions-Policy, COOP), HTTPS + mixed content, exposed keys in shipped JS, JS-readable cookies, CSP violations. | Report bug |
 | Gates | Last `npm run gates` run (Lighthouse and the other gates). PageSpeed Insights button on public https previews. | |
 
-The bar is a small pill (W + Feedback) in a corner. **W** opens the tools panel (Console, Speed, Images, SEO, A11y, Security, Gates) and shows one health dot (green / amber / red) for the page. Drag the W to move the bar to any corner (remembered per browser). `Alt+Shift+W` hides/shows it. Esc cancels element picking.
+The bar is a small pill (W + Feedback) in a corner. **W** opens the tools panel (Console, Speed, Images, SEO, A11y, Security, Gates) and shows one health dot (green / amber / red) for the page. Drag the W to move the bar to any corner (remembered per browser). `Alt+Shift+W` hides/shows it. Failed API calls (fetch and XHR) show in **Console** with **Details** (request + response status, headers, body) and **Copy cURL**; **Report bug** puts both into the bug. Authorization, cookies, API keys and token/password fields are replaced with `[redacted]` when the call is captured, so they never reach the panel or Zoho. Esc cancels element picking.
 
 ## When it is on
 

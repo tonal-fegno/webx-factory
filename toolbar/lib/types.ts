@@ -1,6 +1,11 @@
 export type LogKind = "error" | "warn" | "network" | "resource" | "csp";
 
-export type LogEntry = { kind: LogKind; msg: string; src?: string; stack?: string; ms?: number; t: number; path: string };
+/** A failed API call, secrets already redacted in capture.ts. Bodies are cut at 10 kB. */
+export type HttpCall = {
+  req: { method: string; url: string; headers: Record<string, string>; body?: string };
+  res?: { status: number; statusText: string; headers: Record<string, string>; body?: string };
+};
+export type LogEntry = { kind: LogKind; msg: string; src?: string; stack?: string; ms?: number; t: number; path: string; http?: HttpCall };
 
 export type WebxGlobal = {
   logs: LogEntry[];

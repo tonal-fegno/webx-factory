@@ -18,7 +18,7 @@ Create `docs/launch.md` from this list and tick each item with evidence (command
 - [ ] `/blocks` removed or confirmed `noindex` and disallowed in robots.txt.
 
 ## Vercel
-- [ ] Project imported, framework Next.js, no build overrides.
+- [ ] Project created and connected to the repo (`/deploy`), no build overrides.
 - [ ] Env vars: `NEXT_PUBLIC_SITE_URL=https://<domain>`, `NEXT_PUBLIC_WEB3FORMS_KEY=<key>` (Production and Preview).
 - [ ] Custom domain added, `www` → apex redirect (or the reverse) chosen, SSL issued.
 - [ ] Response headers on the live domain match `vercel.json` (`curl -sI https://<domain> | grep -iE "content-security|strict-transport"`).

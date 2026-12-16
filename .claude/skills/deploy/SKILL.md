@@ -34,12 +34,19 @@ vercel git connect https://github.com/<owner>/<repo> --project <name>
 - `NEXT_PUBLIC_WEB3FORMS_KEY`: the person adds it in Vercel (Project → Settings → Environment Variables). Do not ask for the value. Until then the form opens the visitor's email app.
 - A changed variable only counts from the next build.
 
+**The first deployment is always live.** Vercel makes a new project's first deployment a production one, whatever the branch. Nobody has approved the site yet, so spend that first one on a placeholder, before any push:
+```bash
+d=$(mktemp -d) && echo '<!doctype html><meta name="robots" content="noindex"><title>Coming soon</title><h1>Coming soon</h1>' > "$d/index.html"
+vercel deploy "$d" --project <name> --yes
+```
+Check with `vercel list <name> --json` that it is there and its `target` is `production`. Only then push the site.
+
 ## 2. Preview
 Connect **before** the push: Vercel does not build commits that were pushed earlier, and a build sent up with `vercel deploy` does not know the repo's name, so its toolbar would report to the wrong project on the hub.
 
 1. Commit and push the site's branch, never straight to `main`. Already pushed → `git commit --allow-empty -m "Build the first preview"` and push.
 2. Open the PR with the gates table, if there is none.
-3. Find the build and wait for it:
+3. Find the build and wait for it. Its `target` must be `preview`. If it is `production`, the site is already public: tell the person at once and ask whether to keep it or take it down.
    ```bash
    vercel list <name> --environment preview --json     # the newest one for this branch
    vercel inspect <url> --wait --timeout 10m

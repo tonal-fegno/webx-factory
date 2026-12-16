@@ -14,7 +14,7 @@ Every new client site is created from this template, so these rules apply to eve
 | 0a | `/intake` | interactive Q&A that fits the site type → `brief/brief.md` ✋ | — |
 | 1 | `/brief-to-plan` | `docs/plan.md`, `src/content/site.ts` filled, questions for the client ✋ | — |
 | 2a | `/design-research` | `docs/moodboard.html` (runs right after intake) + `docs/research.md`: 10–15 filtered references, section ideas, new blocks needed | `designer` |
-| 2b | `/design-direction` | `DESIGN.md` (tokens + rules), `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
+| 2b | `/design-direction` | 2–3 hero mockups in `docs/directions/` (different layouts, not recolours), then `DESIGN.md` (tokens + rules), `docs/design.md`, `src/themes/<client>.css`, fonts ✋ | `designer` |
 | 3 | `/build-site` | pages composed from blocks, images processed, OG image | `builder` |
 | 4 | `/quality-gates` | `qa/report/report.md`, all gates green | `qa-reviewer` → `builder` fixes |
 | 4b | `/fix-feedback` | bugs from the preview toolbar fixed, PR per bug | `builder` |

@@ -25,7 +25,7 @@ Run these skills in order. Keep a running time log in `docs/plan.md` (last secti
 Rules:
 - Never skip a ✋ checkpoint, even if the brief looks complete.
 - Never skip design research. Library blocks plus a new colour theme alone look generic (learned on the Kayal demo, 13 Dec, and again on the Navya bakery demo, Dec: three "directions" that were one hero in three colours).
-- Library blocks are for structure (header, footer, forms, FAQ, map). The hero and the 2–3 sections that sell the client are designed per site.
+- Main pages (home, plus the 1–2 pages that sell: menu, services, about) are designed per site from the research references. Library blocks there only for chrome (header, footer, nav), forms, FAQ and map; every other section is built fresh in `src/sections/<page>/`. Inner and utility pages (contact, legal, 404, blog list) may use library blocks freely.
 - Do not start the build without the intake's must-have specifics (see `intake`, round 5b). Generic copy is the biggest AI tell.
 - Never invent facts to fill gaps. Missing info stays `null` and is listed for the client.
 - If a step is blocked on the client (photos, address), finish everything else and list exactly what is missing.

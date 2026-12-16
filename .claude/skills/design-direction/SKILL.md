@@ -40,7 +40,9 @@ description: Create the visual direction for a client site (moodboard to design 
    Every agent reads `DESIGN.md` before touching UI, so it must be enough to rebuild the look without seeing the site.
    Keep page-level notes (which block variant per page) in `docs/design.md`.
    The chosen `docs/directions/<direction>.html` is the **hero and home-page source of truth** for the builder: write in `docs/design.md`
-   which parts need new blocks ("Requests for builder") and which existing block variants match it exactly. "Close enough" does not count.
+   which pages are **main pages** (home + the 1–2 selling pages) and, for each of their sections, the research reference it is inspired by.
+   Main-page sections are built fresh, not from library blocks (see `build-site` step 3). Also mock up one more main-page section beyond the hero
+   when time allows, so the builder has the section rhythm, not just the top.
 
 ## Rules
 - Apply the taste rules in `.claude/skills/design-taste-frontend/` (install with `npm run skills`): read `references/photos.md`, `copy.md` and `sections.md` (the part for this kind of business). Our stack and blocks stay; their rules decide photo count, copy and section rhythm.

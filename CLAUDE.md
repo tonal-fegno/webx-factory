@@ -51,7 +51,8 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 | `assets/images/` | Original photos | File name = image name. kebab-case. Transparent PNG for cut-outs. |
 | `src/themes/*.css` | Design tokens (colours, radii, display type) | Blocks may only use tokens: `bg surface surface-2 fg muted line accent on-accent accent-ink accent-2`. No hex values in components. |
 | `src/lib/fonts.ts` | Font choice | `next/font/google` only (self-hosted, keeps CSP strict). Max 2 families. |
-| `src/blocks/` | Block Library | Content comes in as props. New block = also add to `/blocks` page and `docs/blocks.md`. |
+| `src/sections/` | Per-site sections for main pages | Tokens and `src/ui/` primitives only; not added to the library. |
+| `src/blocks/` | Block Library (structure and inner pages) | Content comes in as props. New block = also add to `/blocks` page and `docs/blocks.md`. |
 | `src/ui/` | Primitives (Button, Pic, Reveal, Section, Eyebrow, Logo) | |
 | `src/app/` | Pages = compositions of blocks | Each page exports `metadata` via `pageMeta()`. |
 | `vercel.json` | Security headers + CSP | Add a third-party domain to the CSP **only** when you add that service. |
@@ -71,8 +72,10 @@ Read `DESIGN.md` (repo root) before any UI work. Third-party design skills (run 
 2. **Real photos beat stock.** Cut-outs over an accent shape make ordinary client photos look art-directed (`scripts/` + `Hero variant="spotlight"`).
 3. **Type does the heavy lifting.** Huge display headings, generous whitespace, few colours (1 accent + neutrals).
 4. **Motion is subtle and meaningful**: reveal-on-scroll, one scroll-linked element per page. Always respect `prefers-reduced-motion`.
-5. **Vary rhythm**: alternate `bg`/`surface` sections, alternate `TextMedia` sides, mix block variants. Never three identical card grids in a row.
-6. **Copy is short, concrete, in the client's voice.** No "Welcome to our website", no "unlock", "elevate", "seamless", em-dash-heavy filler.
+5. **Main pages are designed, not assembled.** Main pages (home, plus the 1–2 pages that sell: menu, services, about) are designed per site from the research references. Library blocks there only for chrome (header, footer, nav), forms, FAQ and map; every other section is built fresh in `src/sections/<page>/`. Inner and utility pages (contact, legal, 404, blog list) may use library blocks freely. Reusing the same blocks everywhere is what makes every site look alike.
+
+6. **Vary rhythm**: alternate `bg`/`surface` sections, alternate `TextMedia` sides, mix block variants. Never three identical card grids in a row.
+7. **Copy is short, concrete, in the client's voice.** No "Welcome to our website", no "unlock", "elevate", "seamless", em-dash-heavy filler.
 
 ## Hard rules
 

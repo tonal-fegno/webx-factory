@@ -18,6 +18,7 @@ Every new client site is created from this template, so these rules apply to eve
 | 3 | `/build-site` | pages composed from blocks, images processed, OG image | `builder` |
 | 4 | `/quality-gates` | `qa/report/report.md`, all gates green | `qa-reviewer` → `builder` fixes |
 | 4b | `/fix-feedback` | bugs from the preview toolbar fixed, PR per bug | `builder` |
+| 4c | `/deploy` | Vercel project connected to the repo, preview link; goes live only after approval ✋ | — |
 | 5 | `/launch-checklist` | `docs/launch.md` ticked, handover notes ✋ | — |
 
 ## Stack (do not change without the team lead)

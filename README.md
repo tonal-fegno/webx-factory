@@ -17,7 +17,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
 | Quality gates | `qa/` | Contrast, preview toolbar not in production, SEO, security headers, modern-web legacy scan, responsive (360–1440), axe a11y, Lighthouse, React Doctor. One command, one report. |
 | Preview toolbar | `@fegno/webx-toolbar` (`vendor/`) | `<WebxToolbar />` on dev and preview builds only: mark an issue → Zoho Sprints bug with screenshot and context; live console, web vitals, image weight/format, SEO, axe and security checks. Made in the `webx-toolbar` repo; toolbar fixes arrive from the WebX Hub without an update here. |
 | CI | `.github/workflows/gates.yml` | Runs every gate on every PR; report in the job summary, screenshots as an artifact. |
-| Claude Code skills | `.claude/skills/` | `ship-site`, `intake`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `launch-checklist`. |
+| Claude Code skills | `.claude/skills/` | `ship-site`, `intake`, `brief-to-plan`, `design-research`, `design-direction`, `build-site`, `quality-gates`, `deploy`, `launch-checklist`. |
 | Claude Code agents | `.claude/agents/` | `designer`, `builder`, `qa-reviewer`, each with one job and limited tools. |
 | Modern Web Guidance | `.claude/settings.json` | Chrome team's plugin, enabled for every repo from this template: Claude looks up current native HTML/CSS patterns before writing UI. |
 | Team rules | `CLAUDE.md` | Stack, folder rules, design principles, hard rules. Claude reads it on every task. |
@@ -35,7 +35,7 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
    3. `/design-direction` → 2–3 directions seeded by the research; you pick one → theme tokens, fonts, signature motif.
    4. `/build-site` → pages from the Block Library, real images, SEO, form.
    5. `/quality-gates` → all 9 gates green, screenshots reviewed.
-   6. PR → **Vercel preview** for the client.
+   6. `/deploy` → Vercel project, PR and **preview link** for the client.
 5. **Connect the toolbar**, once per site: open the preview (or `npm run dev`), click **Connect project**, sign in with GitHub and choose the repo and the Zoho project.
    The site's name on the hub is the repo's name. The hub's GitHub App must be installed on the new repo first. **W → Client link** gives the link for the client.
 6. **Client feedback** comes in through the preview toolbar (Zoho Sprints bug with screenshot + context) or PR comments; `/fix-feedback` fixes it, gates re-run in CI.
@@ -68,7 +68,9 @@ Gates need Chrome. Locally it is found automatically (or set `CHROME_PATH`).
 
 ## Deploy
 
-Import the repo on Vercel (no build settings). Set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_WEB3FORMS_KEY`.
+Run `/deploy` in Claude Code. It creates the Vercel project, connects the GitHub repo, and gives you the preview link; once you say so, it puts the site live.
+You need a Vercel account (`npx vercel@latest login` once per computer) with its GitHub App installed on the repo. Vercel's free plan is for non-commercial sites only.
+By hand: import the repo on Vercel (no build settings). Either way, set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_WEB3FORMS_KEY`.
 Security headers and CSP are in `vercel.json`, and the gates check them. A second CSP rule, for `*.vercel.app` only, lets previews
 load the toolbar from the WebX Hub; the live domain never gets it.
 

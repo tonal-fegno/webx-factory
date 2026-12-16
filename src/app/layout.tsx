@@ -33,7 +33,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang={SITE.lang} className={fontVars}>
       <body className="min-h-dvh overflow-x-clip">
-        {/* Dev, Vercel previews and `npm run preview` only. Renders nothing in production. */}
+        {/* Dev, Vercel previews, `npm run preview` and the review site (WEBX_TOOLBAR=1). Renders nothing on the live site. */}
         <WebxToolbar project={process.env.WEBX_PROJECT ?? "webx-site"} />
         <JsonLd data={orgJsonLd()} />
         <SmoothScroll />

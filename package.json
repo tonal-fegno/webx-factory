@@ -15,7 +15,7 @@
     "contrast": "node qa/contrast.mjs",
     "gates": "node qa/gates.mjs",
     "gates:quick": "node qa/gates.mjs --skip lighthouse,doctor,modern",
-    "skills": "npx -y skills install -y"
+    "skills": "npx -y skills install -a claude-code --frozen-lockfile"
   },
   "dependencies": {
     "@fegno/webx-toolbar": "file:vendor/fegno-webx-toolbar-0.1.0.tgz",

@@ -35,10 +35,14 @@ Built from the Dom's Academy pilot (first real client site, all gates green in ~
    3. `/design-direction` → 2–3 directions seeded by the research; you pick one → theme tokens, fonts, signature motif.
    4. `/build-site` → pages from the Block Library, real images, SEO, form.
    5. `/quality-gates` → all 9 gates green, screenshots reviewed.
-   6. `/deploy` → Vercel project, PR and **preview link** for the client.
-5. **Connect the toolbar**, once per site: open the preview (or `npm run dev`), click **Connect project**, sign in with GitHub and choose the repo and the Zoho project.
-   The site's name on the hub is the repo's name. The hub's GitHub App must be installed on the new repo first. **W → Client link** gives the link for the client.
-6. **Client feedback** comes in through the preview toolbar (Zoho Sprints bug with screenshot + context) or PR comments; `/fix-feedback` fixes it, gates re-run in CI.
+   6. `/deploy` → Vercel project, PR and one **review link** for the team and the client.
+5. **Connect the toolbar**, once per site. `/deploy` lists these three steps too:
+   1. Add the new repo to the hub's GitHub App: https://github.com/apps/webxhub/installations/new
+   2. On the review link, click **Connect project**, sign in with GitHub and choose the repo and the Zoho project. The site's name on the hub is the repo's name.
+   3. For **Fix with AI**: save the result of `npx @anthropic-ai/claude-code setup-token` as the repo secret `CLAUDE_CODE_OAUTH_TOKEN`.
+
+   **W → Client link** then gives the link for the client.
+6. **Client feedback** comes in through the toolbar on the review link (Zoho Sprints bug with screenshot + context) or PR comments. **Fix with AI** or `/fix-feedback` opens a PR; merge it into `main` and the same link shows the fix.
 7. **Launch** with `/launch-checklist`: domain, env vars, form test, Search Console, handover.
 
 You can also run any step on its own (e.g. `/quality-gates` on an existing site).
@@ -68,10 +72,11 @@ Gates need Chrome. Locally it is found automatically (or set `CHROME_PATH`).
 
 ## Deploy
 
-Run `/deploy` in Claude Code. It creates the Vercel project, connects the GitHub repo, and gives you the preview link; once you say so, it puts the site live.
+Run `/deploy` in Claude Code. It creates the Vercel project, connects the GitHub repo, and gives you one review link with the toolbar on it, built from `main`. The link is public, and so is the toolbar's login button.
+Once you say so, it puts the site live in a second Vercel project, built from the branch `live`, without the toolbar.
 You need a Vercel account (`npx vercel@latest login` once per computer) with its GitHub App installed on the repo. Vercel's free plan is for non-commercial sites only.
 By hand: import the repo on Vercel (no build settings). Either way, set `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_WEB3FORMS_KEY`.
-Security headers and CSP are in `vercel.json`, and the gates check them. A second CSP rule, for `*.vercel.app` only, lets previews
+Security headers and CSP are in `vercel.json`, and the gates check them. A second CSP rule, for `*.vercel.app` only, lets previews and the review site
 load the toolbar from the WebX Hub; the live domain never gets it.
 
 **Update the toolbar package** (rarely needed): `npm pack` in the `webx-toolbar` repo, replace the file in `vendor/`, and `npm install ./vendor/<file>.tgz`.

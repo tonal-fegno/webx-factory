@@ -15,19 +15,15 @@
     "contrast": "node qa/contrast.mjs",
     "gates": "node qa/gates.mjs",
     "gates:quick": "node qa/gates.mjs --skip lighthouse,doctor,modern",
-    "skills": "npx -y skills install -y",
-    "zoho:check": "node hub/zoho.mjs check",
-    "hub:deploy": "node scripts/webx-deploy.mjs"
+    "skills": "npx -y skills install -y"
   },
   "dependencies": {
-    "axe-core": "^4.14.1",
+    "@fegno/webx-toolbar": "file:vendor/fegno-webx-toolbar-0.1.0.tgz",
     "lenis": "^1.3.30",
-    "modern-screenshot": "^4.7.0",
     "motion": "^15.0.2",
     "next": "16.5.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "web-vitals": "^6.2.3"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

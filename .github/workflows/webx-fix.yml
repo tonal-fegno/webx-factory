@@ -3,18 +3,21 @@
 # Never merges anything. Needs the repo secret ANTHROPIC_API_KEY (or CLAUDE_CODE_OAUTH_TOKEN from `claude setup-token`)
 # and Settings → Actions → "Allow GitHub Actions to create and approve pull requests".
 name: WebX fix
-run-name: WebX fix ${{ github.event.client_payload.key || inputs.key }}
+run-name: WebX fix ${{ github.event.client_payload.project || inputs.project }} ${{ github.event.client_payload.key || inputs.key }}
 
 on:
   repository_dispatch:
     types: [webx-fix]
   workflow_dispatch:
     inputs:
+      project:
+        description: Project name on the WebX Hub, e.g. bakery-website
+        required: true
       key:
         description: Bug key, e.g. WX-12
         required: true
       bug:
-        description: Bug JSON (the contents of qa/feedback/WX-12.json)
+        description: Bug JSON (title, description, target, context)
         required: true
 
 permissions:
@@ -22,20 +25,21 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: webx-fix-${{ github.event.client_payload.key || inputs.key }}
+  group: webx-fix-${{ github.event.client_payload.project || inputs.project }}-${{ github.event.client_payload.key || inputs.key }}
 
 jobs:
   fix:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
+      PROJECT: ${{ github.event.client_payload.project || inputs.project }}
       KEY: ${{ github.event.client_payload.key || inputs.key }}
       BUG: ${{ github.event_name == 'repository_dispatch' && toJSON(github.event.client_payload.bug) || inputs.bug }}
       REQUESTED_BY: ${{ github.event.client_payload.requested_by || github.actor }}
       CHROME_PATH: /usr/bin/google-chrome
     steps:
       - name: Check the bug key
-        run: '[[ "$KEY" =~ ^WX-[0-9]{1,6}$ ]] || { echo "Bad key: $KEY"; exit 1; }'
+        run: '[[ "$KEY" =~ ^WX-[0-9]{1,6}$ && "$PROJECT" =~ ^[a-z0-9-]{1,40}$ ]] || { echo "Bad key: $PROJECT $KEY"; exit 1; }'
 
       - uses: actions/checkout@v4
 
@@ -97,7 +101,7 @@ jobs:
           fi
           TITLE=$(node -e 'const b=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.stdout.write(String(b.title||"bug").replace(/[\r\n]+/g," ").slice(0,80))' "qa/feedback/$KEY.json")
           SLUG=$(printf '%s' "$TITLE" | tr 'A-Z' 'a-z' | tr -cs 'a-z0-9' '-' | cut -c1-40 | sed 's/^-//;s/-$//')
-          BRANCH="fix/$(printf '%s' "$KEY" | tr 'A-Z' 'a-z')-${SLUG:-bug}"
+          BRANCH="fix/$PROJECT-$(printf '%s' "$KEY" | tr 'A-Z' 'a-z')-${SLUG:-bug}"
           git config user.name "webx-fix[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
@@ -116,8 +120,8 @@ jobs:
               "", "## What Claude changed", "", read(`qa/feedback/${k}-fix.md`) || "_No summary written._",
               "", `## Gates ${process.env.GATES === "success" ? "✅" : "❌ (draft PR: needs a human)"}`, "", read("qa/report/report.md").split("<details>")[0],
               "", "Opened by the WebX fix workflow. Review before merging.",
-              // read by webx-zoho-merged.yml: on merge the Zoho item moves to QA Ready
-              b.zoho?.itemId ? `<!-- webx-zoho ${JSON.stringify({ key: k, itemId: String(b.zoho.itemId), sprintId: b.zoho.sprintId ? String(b.zoho.sprintId) : undefined })} -->` : "",
+              // The WebX Hub reads this when the PR is merged: the Zoho item moves to QA Ready.
+              `<!-- webx ${JSON.stringify({ project: process.env.PROJECT, key: k })} -->`,
             ];
             fs.writeFileSync("/tmp/pr-body.md", out.filter((l) => l !== null).join("\n"));
           '

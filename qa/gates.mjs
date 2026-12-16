@@ -7,7 +7,6 @@
 //   npm run gates -- --only seo,a11y      run only these
 //   npm run gates -- --no-build           reuse the existing out/
 import fs from "node:fs";
-import { spawnSync } from "node:child_process";
 import { REPORT, ensureDir, publicPages, serve, npx } from "./lib.mjs";
 
 const args = process.argv.slice(2);
@@ -60,10 +59,5 @@ const md = [
   ...results.filter((r) => r.details.length).flatMap((r) => [`<details><summary>${r.name}</summary>`, "", "```", ...r.details, "```", "", "</details>", ""]),
 ].join("\n");
 fs.writeFileSync(`${REPORT}/report.md`, md);
-// Read by the preview toolbar's Gates panel (via npm run preview).
-let commit = "";
-try { commit = spawnSync("git", ["rev-parse", "--short", "HEAD"], { encoding: "utf8" }).stdout.trim(); } catch {}
-fs.writeFileSync(`${REPORT}/report.json`, JSON.stringify({ ok, time: new Date().toISOString(), commit,
-  results: results.map(({ name, pass, summary, secs }) => ({ name, pass, summary, secs })) }, null, 2));
 console.log(`\n${ok ? "All gates passed" : "Some gates failed"}. Report: qa/report/report.md`);
 process.exit(ok ? 0 : 1);

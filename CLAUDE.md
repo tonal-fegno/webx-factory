@@ -55,9 +55,8 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 | `src/app/` | Pages = compositions of blocks | Each page exports `metadata` via `pageMeta()`. |
 | `vercel.json` | Security headers + CSP | Add a third-party domain to the CSP **only** when you add that service. |
 | `qa/` | Quality gates | `npm run gates`. |
-| `toolbar/` | WebX preview toolbar (`<WebxToolbar />` in the layout) | Preview builds only; never ships to production (`toolbar` gate). See `toolbar/README.md`. |
-| `hub/` | WebX Hub: team login, client comments, bug store, Zoho, Fix with AI dispatch | Node, no deps, Docker. Secrets live only here. See `hub/README.md`. |
-| `qa/feedback/` | Bugs sent from the toolbar (`WX-<n>.json` + screenshot) | Git-ignored. Fix with `/fix-feedback WX-<n>`. |
+| `vendor/` | WebX preview toolbar, the package `@fegno/webx-toolbar` (`<WebxToolbar />` in the layout) | Code lives in the `webx-toolbar` repo; change it there, never here. Dev and preview builds only; never ships to production (`toolbar` gate). Project name on the hub = this repo's name (`next.config.ts`). Its hub address is also in the `*.vercel.app` CSP rule in `vercel.json`. |
+| `qa/feedback/` | The bug being fixed (`WX-<n>.json` + screenshot), written by the Fix with AI workflow | Git-ignored. All bugs are on the WebX Hub and in Zoho. Fix with `/fix-feedback WX-<n>`. |
 
 ## Design principles (why our sites don't look AI-generated)
 
@@ -82,7 +81,7 @@ Read `DESIGN.md` (repo root) before any UI work. Third-party design skills (run 
 - Overlays (mobile menu, modals) are native `<dialog>` opened with `showModal()`, never a hand-rolled div: the page behind must be inert and Esc must close it.
 - Every form has `method` + `action` so it still works if JavaScript fails; JS only enhances it.
 - Watermarks/decorative words use `data-w` + `before:content-[attr(data-w)]` so they are not read as text by screen readers or axe.
-- **Secrets stay out of Claude's context.** `.claude/hooks/guard-secrets.mjs` blocks reading or writing `.env*` (except `.env.example`), key files and environment dumps. Never work around it; ask the person to check the value (`npm run zoho:check`).
+- **Secrets stay out of Claude's context.** `.claude/hooks/guard-secrets.mjs` blocks reading or writing `.env*` (except `.env.example`), key files and environment dumps. Never work around it; ask the person to check the value.
 - Before saying "done": `npm run gates` must pass. Paste the summary table into the PR.
 
 ## Commands
@@ -95,9 +94,7 @@ npm run contrast       # check active theme tokens against WCAG AA
 npm run gates          # build + all quality gates (report in qa/report/)
 npm run gates:quick    # without Lighthouse, React Doctor and the legacy scan
 npm start              # serve out/ with production headers on :4173
-npm run preview        # build WITH the preview toolbar + serve with the feedback relay on :4173
-npm run zoho:check     # verify Zoho Sprints credentials in .env.local
-npm run hub:deploy     # build the preview + put it with the WebX Hub on a VM (HTTPS, see hub/README.md)
+npm run preview        # build WITH the preview toolbar + serve with a preview's headers on :4173
 ```
 
 ## Git

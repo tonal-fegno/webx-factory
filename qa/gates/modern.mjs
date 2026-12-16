@@ -1,11 +1,11 @@
 // Gate: Modern Web Guidance legacy scan (Chrome team, https://developer.chrome.com/docs/modern-web-guidance).
-// Flags legacy web-platform patterns in src/ and toolbar/ that have a modern HTML/CSS replacement. Fails on any finding.
+// Flags legacy web-platform patterns in src/ that have a modern HTML/CSS replacement. Fails on any finding.
 import { npx } from "../lib.mjs";
 
 export const name = "Modern web (legacy scan)";
 
 export async function run() {
-  const r = npx(["-y", "modern-web-guidance@latest", "legacy-scan", "src", "toolbar", "--json", "--telemetry=false"], {
+  const r = npx(["-y", "modern-web-guidance@latest", "legacy-scan", "src", "--json", "--telemetry=false"], {
     encoding: "utf8", timeout: 300_000, maxBuffer: 32 * 1024 * 1024,
   });
   let d;

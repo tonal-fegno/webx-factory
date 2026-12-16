@@ -54,18 +54,16 @@ export function chromePath() {
   return found;
 }
 
-/** Headers from vercel.json, so local checks use exactly what production will send. */
-export function vercelHeaders({ local = true } = {}) {
+/** Headers from vercel.json, so local checks use exactly what production will send.
+ *  `preview` adds the rule for *.vercel.app, which also lets the page load the preview toolbar from the WebX Hub. */
+export function vercelHeaders({ local = true, preview = false } = {}) {
   const cfg = JSON.parse(fs.readFileSync("vercel.json", "utf8"));
-  const rule = cfg.headers.find((h) => h.source === "/(.*)");
-  const H = Object.fromEntries(rule.headers.map((h) => [h.key, h.value]));
+  const rules = cfg.headers.filter((h) => h.source === "/(.*)" && (preview || !h.has));
+  const H = Object.fromEntries(rules.flatMap((r) => r.headers).map((h) => [h.key, h.value]));
   if (local) {
     // Plain http on localhost: HSTS and upgrade-insecure-requests would break local testing.
     delete H["Strict-Transport-Security"];
     if (H["Content-Security-Policy"]) H["Content-Security-Policy"] = H["Content-Security-Policy"].replace(/;\s*upgrade-insecure-requests/, "");
-    // A preview built against a hosted WebX Hub must be allowed to call it.
-    if (process.env.WEBX_HUB_URL && H["Content-Security-Policy"])
-      H["Content-Security-Policy"] = H["Content-Security-Policy"].replace(/connect-src ([^;]*)/, `connect-src $1 ${new URL(process.env.WEBX_HUB_URL).origin}`);
   }
   return H;
 }
@@ -73,12 +71,10 @@ export function vercelHeaders({ local = true } = {}) {
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript", ".css": "text/css", ".webp": "image/webp", ".avif": "image/avif", ".png": "image/png",
   ".jpg": "image/jpeg", ".svg": "image/svg+xml", ".woff2": "font/woff2", ".xml": "application/xml", ".txt": "text/plain", ".json": "application/json", ".ico": "image/x-icon" };
 
-/** Static server for out/ with production headers. Returns the http.Server.
- *  `handle(req, res)` may answer a request first (the preview relay uses it for /__webx/*); return true if it did. */
-export function serve(port = PORT, { handle, host } = {}) {
-  const H = vercelHeaders();
-  const server = http.createServer(async (req, res) => {
-    if (handle && (await handle(req, res, H))) return;
+/** Static server for out/ with production headers (`preview`: those of a Vercel preview). Returns the http.Server. */
+export function serve(port = PORT, { preview, host } = {}) {
+  const H = vercelHeaders({ preview });
+  const server = http.createServer((req, res) => {
     const p = decodeURIComponent(new URL(req.url, "http://x").pathname);
     let f = path.join(OUT, p);
     if (!f.startsWith(OUT)) { res.writeHead(403); return res.end(); }

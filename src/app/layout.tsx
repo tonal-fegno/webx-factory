@@ -6,7 +6,7 @@ import { SmoothScroll } from "@/ui/SmoothScroll";
 import { orgJsonLd } from "@/lib/jsonld";
 import { fontVars } from "@/lib/fonts";
 import { SITE } from "@/content/site";
-import { WebxToolbar } from "@webx/toolbar";
+import { WebxToolbar } from "@fegno/webx-toolbar";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -33,8 +33,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang={SITE.lang} className={fontVars}>
       <body className="min-h-dvh overflow-x-clip">
-        {/* Preview builds only (dev, Vercel preview, npm run preview). Production resolves to an empty stub. */}
-        <WebxToolbar />
+        {/* Dev, Vercel previews and `npm run preview` only. Renders nothing in production. */}
+        <WebxToolbar project={process.env.WEBX_PROJECT ?? "webx-site"} />
         <JsonLd data={orgJsonLd()} />
         <SmoothScroll />
         <Header />

@@ -36,4 +36,10 @@ Automated gates catch broken things, not ugly or awkward ones (the Kayal demo pa
 1. Run the `web-design-guidelines` skill (Vercel Web Interface Guidelines, ~130 rules) on `src/app/**` and `src/blocks/**`. Fix every real finding.
 2. Look at every screenshot in `qa/report/shots/` at 1440 and 360. Check against `DESIGN.md` and the taste rules: one section per screen, photos lead,
    no text over busy image areas, equal edges, nothing overlapping, hover states present.
-3. List what you changed in the report.
+3. **Distinctiveness** (pass/fail, goes in the PR table):
+   - Compare the home page at 1440 with the picked mockup in `docs/directions/`. Fail if the hero layout differs.
+   - Count the tells from `.claude/skills/design-direction/references/ai-tells.md` on each page. Fail at 3 or more on any page.
+   - Put the home screenshot next to the template's own home page and the last 2 client sites (`docs/screens/` in their repos, if available). Fail if, with the logo covered, it could pass for one of them.
+   - Fail if the same product or service list appears in more than one section, or if no section names a specific item, price, person or place.
+   On fail, send the list to `builder` (and `designer` if the direction itself is generic), as with the other gates.
+4. List what you changed in the report.

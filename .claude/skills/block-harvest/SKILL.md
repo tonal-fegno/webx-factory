@@ -6,6 +6,7 @@ description: Grow the Block Library from award-winning sites. Collect references
 # Block harvest (award sites → new library blocks)
 
 The library is the factory's memory: every good section we rebuild once is free on every later site.
+It serves inner pages and structure. On a client's main pages a harvested block is a reference to learn from, not a section to drop in (see `build-site` step 3).
 Run this between projects, one **category** per run (e.g. "scroll moments", "heroes", "pricing", "galleries", "footers",
 "hospitality", "SaaS", "portfolio").
 

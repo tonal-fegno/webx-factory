@@ -40,6 +40,12 @@ so `brief-to-plan` never starts from guesses. You ask, the human answers; you ne
 5. **Facts** (1–2 rounds): the pack's **must-have facts** (phone, email, address, hours, prices, menu/services, people,
    credentials, socials, domain). Ask for them as free text in one question per group; offer "Don't have it yet" as an option.
    Never offer made-up example values as options.
+5b. **Specifics that make it theirs** (must-have, one round): these are what stop the site looking AI-made, so push for them.
+   - 3–6 named items or services with prices (e.g. "Plum cake 1 kg ₹650").
+   - The story: who runs it, since when, why; one thing only they do (signature bake, the street, the family recipe).
+   - What their place looks like: sign colours, packaging, interior, counter (photos in `brief/images/` count).
+   - One line in the owner's own words (how they would describe the shop to a friend).
+   If fewer than **3 of these 4** are answered, mark the brief `specifics: thin` and say plainly that the site will look generic until they arrive.
 6. **Extras** (only if relevant): enquiry form destination email, booking system they already use, languages, deadline,
    anything the site must NOT say or show.
 
@@ -52,9 +58,12 @@ brand (colours or chosen seed), photos (what is in `brief/images/`, shot list ga
 (each row: value + status `confirmed` / `missing`), extras, and **Open questions** (everything missing, grouped as
 blocking launch / nice to have).
 
+Add a **Specifics** section to the brief with the answers to round 5b and the `specifics: ok | thin` status.
+
 Then show a short summary (pages, theme, photo status, number of missing facts, top 3 open questions) and ask:
 
 ✋ "Brief ready. Start the build?" (options: "Start (recommended)", "Change something", "Stop here").
+If specifics are `thin`, put "Get the specifics first (recommended)" as the first option instead, and say what is missing.
 Only on "Start" collect design references automatically (`design-research` steps 0–2 + `docs/moodboard.html`), then hand over to `brief-to-plan` (which reads `brief/brief.md` first) and continue `/ship-site`.
 
 ## Rules

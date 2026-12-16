@@ -36,6 +36,16 @@
       ]
     },
     {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": ".*\\.vercel\\.app" }],
+      "headers": [
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; script-src 'self' 'unsafe-inline' https://hub.140-245-205-73.sslip.io https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://hub.140-245-205-73.sslip.io https://api.web3forms.com https://vitals.vercel-insights.com; frame-src https://www.google.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self' https://api.web3forms.com mailto:; object-src 'none'; upgrade-insecure-requests"
+        }
+      ]
+    },
+    {
       "source": "/img/(.*)",
       "headers": [
         {

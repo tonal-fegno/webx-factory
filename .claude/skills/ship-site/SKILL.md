@@ -18,9 +18,9 @@ Run these skills in order. Keep a running time log in `docs/plan.md` (last secti
    ✋ Stop. Show the research summary, the 2–3 directions and the recommended one with `npm run dev` screenshots of the home hero in that theme. Wait for the pick.
 3. **Build**: delegate to the `builder` agent (`build-site` skill). Build any new blocks from `docs/research.md` first (generic, added to `/blocks` and `docs/blocks.md`), then all pages in one pass.
 4. **Gates**: delegate to the `qa-reviewer` agent (`quality-gates` skill). If it reports failures, send the list back to `builder`, then re-run only the failed gates. Repeat until green (max 3 rounds, then report what is left).
-5. **Preview**: commit, push the branch, open a PR with the gates table. Vercel builds a preview per PR.
-   ✋ Stop. Share the preview URL; client feedback comes back as issues or PR comments.
-6. **Launch**: run `launch-checklist` once the client approves.
+5. **Preview**: run the `deploy` skill (steps 0–2): it connects the repo to Vercel, pushes the branch, opens the PR with the gates table and gets the review link.
+   ✋ Stop. Share the review link and the skill's three set-up steps; feedback comes back through the toolbar (`/fix-feedback`) or PR comments.
+6. **Launch**: once the client approves, run `launch-checklist` and the `deploy` skill's step 3 (Live).
 
 Rules:
 - Never skip a ✋ checkpoint, even if the brief looks complete.

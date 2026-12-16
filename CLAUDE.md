@@ -18,6 +18,7 @@ Every new client site is created from this template, so these rules apply to eve
 | 3 | `/build-site` | pages composed from blocks, images processed, OG image | `builder` |
 | 4 | `/quality-gates` | `qa/report/report.md`, all gates green | `qa-reviewer` → `builder` fixes |
 | 4b | `/fix-feedback` | bugs from the preview toolbar fixed, PR per bug | `builder` |
+| 4c | `/deploy` | Vercel project connected to the repo, one review link with the toolbar; goes live on its own address only after approval ✋ | — |
 | 5 | `/launch-checklist` | `docs/launch.md` ticked, handover notes ✋ | — |
 
 ## Stack (do not change without the team lead)
@@ -55,7 +56,7 @@ The `modern` quality gate runs its `legacy-scan` on `src/` and fails on any lega
 | `src/app/` | Pages = compositions of blocks | Each page exports `metadata` via `pageMeta()`. |
 | `vercel.json` | Security headers + CSP | Add a third-party domain to the CSP **only** when you add that service. |
 | `qa/` | Quality gates | `npm run gates`. |
-| `vendor/` | WebX preview toolbar, the package `@fegno/webx-toolbar` (`<WebxToolbar />` in the layout) | Code lives in the `webx-toolbar` repo; change it there, never here. Dev and preview builds only; never ships to production (`toolbar` gate). Project name on the hub = this repo's name (`next.config.ts`). Its hub address is also in the `*.vercel.app` CSP rule in `vercel.json`. |
+| `vendor/` | WebX preview toolbar, the package `@fegno/webx-toolbar` (`<WebxToolbar />` in the layout) | Code lives in the `webx-toolbar` repo; change it there, never here. Dev, preview and review-site builds only (the review project sets `WEBX_TOOLBAR=1`); never on the live site (`toolbar` gate). Project name on the hub = this repo's name (`next.config.ts`). Its hub address is also in the `*.vercel.app` CSP rule in `vercel.json`. |
 | `qa/feedback/` | The bug being fixed (`WX-<n>.json` + screenshot), written by the Fix with AI workflow | Git-ignored. All bugs are on the WebX Hub and in Zoho. Fix with `/fix-feedback WX-<n>`. |
 
 ## Design principles (why our sites don't look AI-generated)
